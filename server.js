@@ -15,7 +15,7 @@ app.get("/private", authenticate, (req, res) => {
   return res.status(200).json({ message: "Iam private!" });
 });
 
-app.use((err, req, res, next) => {
+app.use((err, _req, res, _next) => {
   const status = err.status ? err.status : 500;
   const message = err.message ? err.message : "Server error occurred";
   res.status(status).json({ message });
