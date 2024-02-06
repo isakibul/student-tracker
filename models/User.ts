@@ -1,6 +1,16 @@
-const { model, Schema } = require("mongoose");
+import { Document, model, Schema } from "mongoose";
 
-const userSchema = new Schema({
+export type AccountStatus = "PENDING" | "ACTIVE" | "REJECTED";
+
+export interface IUser extends Document {
+  name: string;
+  email: string;
+  password: string;
+  roles: string[];
+  accountStatus: AccountStatus;
+}
+
+const userSchema = new Schema<IUser>({
   name: {
     type: String,
     required: true,
@@ -11,10 +21,10 @@ const userSchema = new Schema({
     type: String,
     required: true,
     validate: {
-      validator: function (v) {
+      validator: function (v: string): boolean {
         return /^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/.test(v);
       },
-      message: (prop) => `Invalid Email: ${prop.value}`,
+      message: (prop: { value: string }) => `Invalid Email: ${prop.value}`,
     },
   },
   password: {
@@ -35,6 +45,6 @@ const userSchema = new Schema({
   },
 });
 
-const User = model("User", userSchema);
+const User = model<IUser>("User", userSchema);
 
-module.exports = User;
+export default User;
