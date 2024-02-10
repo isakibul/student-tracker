@@ -1,0 +1,7 @@
+import mongoose from "mongoose";
+
+const connectDatabase = (connectionString: string) => {
+  return mongoose.connect(connectionString);
+};
+
+export default connectDatabase;
