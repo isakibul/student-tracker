@@ -1,16 +1,21 @@
-const bcrypt = require("bcryptjs");
-const jwt = require("jsonwebtoken");
-const { findUserByProperty, createNewUser } = require("./user");
-const error = require("../utils/error");
+import bcrypt from "bcryptjs";
+import jwt from "jsonwebtoken";
+import { findUserByProperty, createNewUser, CreateUserInput } from "./user";
+import error from "../utils/error";
 
-const registerService = async ({
+export interface LoginInput {
+  email: string;
+  password: string;
+}
+
+export const registerService = async ({
   name,
   email,
   password,
   roles,
   accountStatus,
-}) => {
-  let user = await findUserByProperty("email", email);
+}: CreateUserInput) => {
+  const user = await findUserByProperty("email", email);
 
   if (user) throw error("User already exists!", 400);
 
@@ -19,7 +24,10 @@ const registerService = async ({
   return createNewUser({ name, email, password: hash, roles, accountStatus });
 };
 
-const loginService = async ({ email, password }) => {
+export const loginService = async ({
+  email,
+  password,
+}: LoginInput): Promise<string> => {
   const user = await findUserByProperty("email", email);
 
   if (!user) throw error("Invalid credential!", 400);
@@ -37,9 +45,4 @@ const loginService = async ({ email, password }) => {
   };
 
   return jwt.sign(payload, "secret-key", { expiresIn: "1h" });
-};
-
-module.exports = {
-  registerService,
-  loginService,
 };
