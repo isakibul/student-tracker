@@ -1,6 +1,11 @@
-const { registerService, loginService } = require("../service/auth");
+import { NextFunction, Request, Response } from "express";
+import { registerService, loginService } from "../service/auth";
 
-const registerController = async (req, res, next) => {
+export const registerController = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<Response | void> => {
   const { name, email, password } = req.body;
 
   if (!name || !email || !password) {
@@ -15,7 +20,11 @@ const registerController = async (req, res, next) => {
   }
 };
 
-const loginController = async (req, res, next) => {
+export const loginController = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<Response | void> => {
   const { email, password } = req.body;
 
   try {
@@ -24,9 +33,4 @@ const loginController = async (req, res, next) => {
   } catch (e) {
     next(e);
   }
-};
-
-module.exports = {
-  loginController,
-  registerController,
 };
