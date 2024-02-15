@@ -1,9 +1,13 @@
-const userService = require("../service/user");
-const Error = require("../utils/error");
-const authService = require("../service/auth");
-const error = require("../utils/error");
+import { NextFunction, Request, Response } from "express";
+import * as userService from "../service/user";
+import * as authService from "../service/auth";
+import error from "../utils/error";
 
-const getUsers = async (req, res, next) => {
+export const getUsers = async (
+  _req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
   /**
    * TODO: filter, sort, pagination, select
    */
@@ -15,18 +19,26 @@ const getUsers = async (req, res, next) => {
   }
 };
 
-const getUserById = async (req, res, next) => {
-  const { userId } = req.params;
+export const getUserById = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  const { userId } = req.params as { userId: string };
   try {
     const user = await userService.findUserByProperty("_id", userId);
     // TODO: have to delete password from user
     res.status(200).json(user);
   } catch (e) {
-    Error("User not found", 400);
+    next(error("User not found", 400));
   }
 };
 
-const postUser = async (req, res, next) => {
+export const postUser = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
   const { name, email, password, roles, accountStatus } = req.body;
   try {
     const user = await authService.registerService({
@@ -42,8 +54,12 @@ const postUser = async (req, res, next) => {
   }
 };
 
-const putUserById = async (req, res, next) => {
-  const { userId } = req.params;
+export const putUserById = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<Response | void> => {
+  const { userId } = req.params as { userId: string };
   const { name, email, roles, accountStatus } = req.body;
 
   try {
@@ -64,8 +80,12 @@ const putUserById = async (req, res, next) => {
   }
 };
 
-const patchUserById = async (req, res, next) => {
-  const { userId } = req.params;
+export const patchUserById = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<Response | void> => {
+  const { userId } = req.params as { userId: string };
   const { name, roles, accountStatus } = req.body;
 
   try {
@@ -86,8 +106,12 @@ const patchUserById = async (req, res, next) => {
   }
 };
 
-const deleteUserById = async (req, res, next) => {
-  const { userId } = req.params;
+export const deleteUserById = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<Response | void> => {
+  const { userId } = req.params as { userId: string };
 
   try {
     const user = await userService.findUserByProperty("_id", userId);
@@ -101,13 +125,4 @@ const deleteUserById = async (req, res, next) => {
   } catch (e) {
     next(e);
   }
-};
-
-module.exports = {
-  getUsers,
-  getUserById,
-  postUser,
-  putUserById,
-  patchUserById,
-  deleteUserById,
 };
