@@ -1,5 +1,7 @@
-const router = require("express").Router();
-const userController = require("../controller/users");
+import { Router } from "express";
+import * as userController from "../controller/users";
+
+const router = Router();
 
 /**
  * Get user by id or email
@@ -38,4 +40,4 @@ router.get("/", userController.getUsers);
  */
 router.post("/", userController.postUser);
 
-module.exports = router;
+export default router;
