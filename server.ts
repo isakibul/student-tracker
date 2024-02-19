@@ -1,8 +1,9 @@
-require("dotenv").config();
-const express = require("express");
-const connectDatabase = require("./db");
-const authenticate = require("./middleware/authenticate");
-const routes = require("./routes");
+import "dotenv/config";
+import express, { NextFunction, Request, Response } from "express";
+import connectDatabase from "./db";
+import authenticate from "./middleware/authenticate";
+import routes from "./routes";
+import { AppError } from "./utils/error";
 
 const app = express();
 const PORT = 4000;
@@ -10,12 +11,12 @@ const PORT = 4000;
 app.use(express.json());
 app.use(routes);
 
-app.get("/private", authenticate, (req, res) => {
+app.get("/private", authenticate, (req: Request, res: Response) => {
   console.log(req.user);
   return res.status(200).json({ message: "Iam private!" });
 });
 
-app.use((err, _req, res, _next) => {
+app.use((err: AppError, _req: Request, res: Response, _next: NextFunction) => {
   const status = err.status ? err.status : 500;
   const message = err.message ? err.message : "Server error occurred";
   res.status(status).json({ message });
@@ -23,12 +24,17 @@ app.use((err, _req, res, _next) => {
 
 const dbConnectionString = process.env.MONGODB_URI;
 
+if (!dbConnectionString) {
+  console.error("MONGODB_URI is not defined in environment variables");
+  process.exit(1);
+}
+
 connectDatabase(dbConnectionString)
   .then(async () => {
     app.listen(PORT, () => {
       console.log(`Serving on port ${PORT}`);
     });
   })
-  .catch((err) => {
+  .catch((err: unknown) => {
     console.error("Error connecting to MongoDB:", err);
   });
