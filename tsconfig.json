@@ -13,12 +13,14 @@
   "include": [
     "server.ts",
     "db.ts",
+    "config/**/*.ts",
     "controller/**/*.ts",
     "middleware/**/*.ts",
     "models/**/*.ts",
     "routes/**/*.ts",
     "service/**/*.ts",
-    "utils/**/*.ts"
+    "utils/**/*.ts",
+    "validators/**/*.ts"
   ],
   "exclude": ["node_modules", "dist"]
 }
