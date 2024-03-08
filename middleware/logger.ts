@@ -9,8 +9,9 @@ const requestLogger = (
 
   res.on("finish", () => {
     const duration = Date.now() - start;
+    const reqId = req.requestId ? ` [${req.requestId}]` : "";
     console.log(
-      `[${new Date().toISOString()}] ${req.method} ${req.originalUrl} ${res.statusCode} - ${duration}ms`
+      `[${new Date().toISOString()}]${reqId} ${req.method} ${req.originalUrl} ${res.statusCode} - ${duration}ms`
     );
   });
 
