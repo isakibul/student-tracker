@@ -21,12 +21,12 @@ const authenticate = async (
   next: NextFunction
 ): Promise<Response | void> => {
   try {
-    let token = req.headers.authorization;
+    const authHeader = req.headers.authorization;
 
-    if (!token) {
+    if (!authHeader || !/^Bearer\s+/i.test(authHeader)) {
       return res.status(401).json({ message: "Unauthorized!" });
     }
-    token = token.split(" ")[1];
+    const token = authHeader.split(" ")[1];
     const decoded = jwt.verify(token, env.jwtSecret) as DecodedToken;
 
     const user = await User.findById(decoded._id);
