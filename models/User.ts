@@ -43,6 +43,14 @@ const userSchema = new Schema<IUser>({
     default: "PENDING",
     required: true,
   },
+}, {
+  timestamps: true,
+  toJSON: {
+    transform(_doc, ret) {
+      delete (ret as { password?: string }).password;
+      return ret;
+    },
+  },
 });
 
 const User = model<IUser>("User", userSchema);
