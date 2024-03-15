@@ -1,12 +1,12 @@
-import "dotenv/config";
 import express, { NextFunction, Request, Response } from "express";
+import env from "./config/env";
 import connectDatabase from "./db";
 import authenticate from "./middleware/authenticate";
 import routes from "./routes";
 import { AppError } from "./utils/error";
 
 const app = express();
-const PORT = 4000;
+const PORT = env.port;
 
 app.use(express.json());
 app.use(routes);
@@ -22,7 +22,7 @@ app.use((err: AppError, _req: Request, res: Response, _next: NextFunction) => {
   res.status(status).json({ message });
 });
 
-const dbConnectionString = process.env.MONGODB_URI;
+const dbConnectionString = env.mongodbUri;
 
 if (!dbConnectionString) {
   console.error("MONGODB_URI is not defined in environment variables");
