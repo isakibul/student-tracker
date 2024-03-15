@@ -8,7 +8,7 @@ interface MongoDuplicateError extends AppError {
 
 const errorHandler = (
   err: MongoDuplicateError,
-  _req: Request,
+  req: Request,
   res: Response,
   _next: NextFunction
 ): Response => {
@@ -31,7 +31,11 @@ const errorHandler = (
 
   const status = err.status ? err.status : 500;
   const message = err.message ? err.message : "Server error occurred";
-  return res.status(status).json({ message });
+  return res.status(status).json({
+    message,
+    path: req.originalUrl,
+    requestId: req.requestId,
+  });
 };
 
 export default errorHandler;
