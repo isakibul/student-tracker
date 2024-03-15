@@ -35,6 +35,10 @@ const authenticate = async (
       return res.status(401).json({ message: "Unauthorized!" });
     }
 
+    if (user.accountStatus === "REJECTED") {
+      return res.status(403).json({ message: "Account has been rejected" });
+    }
+
     req.user = user;
     next();
   } catch (e) {
