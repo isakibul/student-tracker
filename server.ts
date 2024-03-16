@@ -1,13 +1,21 @@
+import cors from "cors";
 import express, { NextFunction, Request, Response } from "express";
+import helmet from "helmet";
 import env from "./config/env";
 import connectDatabase from "./db";
 import authenticate from "./middleware/authenticate";
+import requestLogger from "./middleware/logger";
+import apiRateLimiter from "./middleware/rateLimiter";
 import routes from "./routes";
 import { AppError } from "./utils/error";
 
 const app = express();
 const PORT = env.port;
 
+app.use(helmet());
+app.use(cors({ origin: env.corsOrigin }));
+app.use(requestLogger);
+app.use(apiRateLimiter);
 app.use(express.json());
 app.use(routes);
 
