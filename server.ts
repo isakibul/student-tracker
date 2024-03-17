@@ -1,15 +1,17 @@
 import cors from "cors";
-import express, { NextFunction, Request, Response } from "express";
+import express, { Request, Response } from "express";
 import helmet from "helmet";
+import mongoose from "mongoose";
 import env from "./config/env";
 import connectDatabase from "./db";
 import authenticate from "./middleware/authenticate";
+import errorHandler from "./middleware/errorHandler";
 import requestLogger from "./middleware/logger";
+import notFoundHandler from "./middleware/notFound";
 import apiRateLimiter from "./middleware/rateLimiter";
 import routes from "./routes";
-import { AppError } from "./utils/error";
 
-const app = express();
+export const app = express();
 const PORT = env.port;
 
 app.use(helmet());
@@ -17,18 +19,25 @@ app.use(cors({ origin: env.corsOrigin }));
 app.use(requestLogger);
 app.use(apiRateLimiter);
 app.use(express.json());
+
+app.get("/health", (_req: Request, res: Response) => {
+  const dbStates = ["disconnected", "connected", "connecting", "disconnecting"];
+  return res.status(200).json({
+    status: "ok",
+    uptime: process.uptime(),
+    database: dbStates[mongoose.connection.readyState] || "unknown",
+    timestamp: new Date().toISOString(),
+  });
+});
+
 app.use(routes);
 
 app.get("/private", authenticate, (req: Request, res: Response) => {
-  console.log(req.user);
-  return res.status(200).json({ message: "Iam private!" });
+  return res.status(200).json({ message: "Iam private!", user: req.user });
 });
 
-app.use((err: AppError, _req: Request, res: Response, _next: NextFunction) => {
-  const status = err.status ? err.status : 500;
-  const message = err.message ? err.message : "Server error occurred";
-  res.status(status).json({ message });
-});
+app.use(notFoundHandler);
+app.use(errorHandler);
 
 const dbConnectionString = env.mongodbUri;
 
