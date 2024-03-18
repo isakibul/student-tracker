@@ -1,4 +1,5 @@
 import { NextFunction, Request, Response } from "express";
+import env from "../config/env";
 import { AppError } from "../utils/error";
 
 interface MongoDuplicateError extends AppError {
@@ -35,6 +36,7 @@ const errorHandler = (
     message,
     path: req.originalUrl,
     requestId: req.requestId,
+    ...(env.nodeEnv !== "production" && err.stack ? { stack: err.stack } : {}),
   });
 };
 
