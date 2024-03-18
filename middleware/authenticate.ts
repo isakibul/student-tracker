@@ -1,5 +1,6 @@
 import { NextFunction, Request, Response } from "express";
 import jwt, { JwtPayload } from "jsonwebtoken";
+import env from "../config/env";
 import User, { IUser } from "../models/User";
 
 declare global {
@@ -26,7 +27,7 @@ const authenticate = async (
       return res.status(401).json({ message: "Unauthorized!" });
     }
     token = token.split(" ")[1];
-    const decoded = jwt.verify(token, "secret-key") as DecodedToken;
+    const decoded = jwt.verify(token, env.jwtSecret) as DecodedToken;
 
     const user = await User.findById(decoded._id);
 
