@@ -9,6 +9,7 @@ import errorHandler from "./middleware/errorHandler";
 import requestLogger from "./middleware/logger";
 import notFoundHandler from "./middleware/notFound";
 import apiRateLimiter from "./middleware/rateLimiter";
+import requestIdMiddleware from "./middleware/requestId";
 import routes from "./routes";
 
 export const app = express();
@@ -16,6 +17,7 @@ const PORT = env.port;
 
 app.use(helmet());
 app.use(cors({ origin: env.corsOrigin }));
+app.use(requestIdMiddleware);
 app.use(requestLogger);
 app.use(apiRateLimiter);
 app.use(express.json());
