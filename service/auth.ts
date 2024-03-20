@@ -1,11 +1,17 @@
 import bcrypt from "bcryptjs";
-import jwt from "jsonwebtoken";
+import jwt, { SignOptions } from "jsonwebtoken";
+import env from "../config/env";
 import { findUserByProperty, createNewUser, CreateUserInput } from "./user";
 import error from "../utils/error";
 
 export interface LoginInput {
   email: string;
   password: string;
+}
+
+export interface AuthTokens {
+  token: string;
+  refreshToken: string;
 }
 
 export const registerService = async ({
@@ -27,10 +33,14 @@ export const registerService = async ({
 export const loginService = async ({
   email,
   password,
-}: LoginInput): Promise<string> => {
+}: LoginInput): Promise<AuthTokens> => {
   const user = await findUserByProperty("email", email);
 
   if (!user) throw error("Invalid credential!", 400);
+
+  if (user.accountStatus === "REJECTED") {
+    throw error("Account has been rejected", 403);
+  }
 
   const isMatch = await bcrypt.compare(password, user.password);
 
@@ -44,5 +54,13 @@ export const loginService = async ({
     accountStatus: user.accountStatus,
   };
 
-  return jwt.sign(payload, "secret-key", { expiresIn: "1h" });
+  const token = jwt.sign(payload, env.jwtSecret, {
+    expiresIn: env.jwtExpiresIn as SignOptions["expiresIn"],
+  });
+
+  const refreshToken = jwt.sign({ _id: user._id }, env.jwtRefreshSecret, {
+    expiresIn: env.jwtRefreshExpiresIn as SignOptions["expiresIn"],
+  });
+
+  return { token, refreshToken };
 };
