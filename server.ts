@@ -3,7 +3,7 @@ import express, { Request, Response } from "express";
 import helmet from "helmet";
 import mongoose from "mongoose";
 import env from "./config/env";
-import connectDatabase from "./db";
+import connectDatabase, { disconnectDatabase } from "./db";
 import authenticate from "./middleware/authenticate";
 import errorHandler from "./middleware/errorHandler";
 import requestLogger from "./middleware/logger";
@@ -53,9 +53,20 @@ if (!dbConnectionString) {
 
 connectDatabase(dbConnectionString)
   .then(async () => {
-    app.listen(PORT, () => {
+    const server = app.listen(PORT, () => {
       console.log(`Serving on port ${PORT}`);
     });
+
+    const shutdown = async (signal: string) => {
+      console.log(`Received ${signal}, shutting down gracefully...`);
+      server.close(async () => {
+        await disconnectDatabase();
+        process.exit(0);
+      });
+    };
+
+    process.on("SIGTERM", () => void shutdown("SIGTERM"));
+    process.on("SIGINT", () => void shutdown("SIGINT"));
   })
   .catch((err: unknown) => {
     console.error("Error connecting to MongoDB:", err);
