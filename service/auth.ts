@@ -64,3 +64,38 @@ export const loginService = async ({
 
   return { token, refreshToken };
 };
+
+export const refreshTokenService = async (
+  refreshToken: string
+): Promise<AuthTokens> => {
+  const decoded = jwt.verify(refreshToken, env.jwtRefreshSecret) as {
+    _id: string;
+  };
+
+  const user = await findUserByProperty("_id", decoded._id);
+  if (!user) {
+    throw error("User not found", 401);
+  }
+
+  if (user.accountStatus === "REJECTED") {
+    throw error("Account has been rejected", 403);
+  }
+
+  const payload = {
+    _id: user._id,
+    name: user.name,
+    email: user.email,
+    roles: user.roles,
+    accountStatus: user.accountStatus,
+  };
+
+  const token = jwt.sign(payload, env.jwtSecret, {
+    expiresIn: env.jwtExpiresIn as SignOptions["expiresIn"],
+  });
+
+  const nextRefreshToken = jwt.sign({ _id: user._id }, env.jwtRefreshSecret, {
+    expiresIn: env.jwtRefreshExpiresIn as SignOptions["expiresIn"],
+  });
+
+  return { token, refreshToken: nextRefreshToken };
+};
