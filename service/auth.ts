@@ -99,3 +99,23 @@ export const refreshTokenService = async (
 
   return { token, refreshToken: nextRefreshToken };
 };
+
+export const changePasswordService = async (
+  userId: string,
+  currentPassword: string,
+  newPassword: string
+): Promise<void> => {
+  const user = await findUserByProperty("_id", userId);
+  if (!user) {
+    throw error("User not found", 404);
+  }
+
+  const isMatch = await bcrypt.compare(currentPassword, user.password);
+  if (!isMatch) {
+    throw error("Current password is incorrect", 400);
+  }
+
+  const salt = await bcrypt.genSalt(10);
+  user.password = await bcrypt.hash(newPassword, salt);
+  await user.save();
+};
