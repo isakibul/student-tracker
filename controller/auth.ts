@@ -28,9 +28,18 @@ export const loginController = async (
   const { email, password } = req.body;
 
   try {
-    const token = await loginService({ email, password });
-    return res.status(200).json({ message: "Login successful!", token });
+    const { token, refreshToken } = await loginService({ email, password });
+    return res
+      .status(200)
+      .json({ message: "Login successful!", token, refreshToken });
   } catch (e) {
     next(e);
   }
+};
+
+export const getCurrentUserController = (
+  req: Request,
+  res: Response
+): Response => {
+  return res.status(200).json({ user: req.user });
 };
