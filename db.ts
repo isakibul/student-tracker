@@ -5,3 +5,7 @@ const connectDatabase = (connectionString: string) => {
 };
 
 export default connectDatabase;
+
+export const disconnectDatabase = () => {
+  return mongoose.disconnect();
+};
