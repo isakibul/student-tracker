@@ -20,6 +20,8 @@ const userSchema = new Schema<IUser>({
   email: {
     type: String,
     required: true,
+    lowercase: true,
+    trim: true,
     validate: {
       validator: function (v: string): boolean {
         return /^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/.test(v);
