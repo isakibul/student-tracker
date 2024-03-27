@@ -1,3 +1,4 @@
+import { FilterQuery } from "mongoose";
 import User, { AccountStatus, IUser } from "../models/User";
 import error from "../utils/error";
 
@@ -16,8 +17,88 @@ export interface UpdateUserInput {
   accountStatus?: AccountStatus;
 }
 
-export const findUsers = () => {
-  return User.find();
+export interface FindUsersOptions {
+  search?: string;
+  role?: string;
+  accountStatus?: AccountStatus;
+  sortBy?: string;
+  sortOrder?: "asc" | "desc";
+  page?: number;
+  limit?: number;
+  select?: string;
+}
+
+export interface PaginatedUsers {
+  items: IUser[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+}
+
+export const findUsers = async (
+  options: FindUsersOptions = {}
+): Promise<PaginatedUsers> => {
+  const {
+    search,
+    role,
+    accountStatus,
+    sortBy = "createdAt",
+    sortOrder = "desc",
+    page = 1,
+    limit = 20,
+    select,
+  } = options;
+
+  const filter: FilterQuery<IUser> = {};
+
+  if (search) {
+    filter.$or = [
+      { name: { $regex: search, $options: "i" } },
+      { email: { $regex: search, $options: "i" } },
+    ];
+  }
+
+  if (role) {
+    filter.roles = role;
+  }
+
+  if (accountStatus) {
+    filter.accountStatus = accountStatus;
+  }
+
+  const safePage = Math.max(1, page);
+  const safeLimit = Math.min(100, Math.max(1, limit));
+  const skip = (safePage - 1) * safeLimit;
+
+  const query = User.find(filter)
+    .sort({ [sortBy]: sortOrder === "asc" ? 1 : -1 })
+    .skip(skip)
+    .limit(safeLimit);
+
+  if (select) {
+    const safeFields = select
+      .split(",")
+      .map((f) => f.trim())
+      .filter((f) => f && f !== "password" && f !== "+password")
+      .join(" ");
+    if (safeFields) {
+      query.select(safeFields);
+    }
+  }
+
+  const [items, total] = await Promise.all([
+    query.exec(),
+    User.countDocuments(filter),
+  ]);
+
+  return {
+    items,
+    total,
+    page: safePage,
+    limit: safeLimit,
+    totalPages: Math.ceil(total / safeLimit),
+  };
 };
 
 export const findUserByProperty = (key: string, value: string) => {
