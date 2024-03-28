@@ -129,10 +129,17 @@ export const updateUser = async (id: string, data: UpdateUserInput) => {
   if (data.email) {
     const user = await findUserByProperty("email", data.email);
 
-    if (user) {
+    if (user && String(user._id) !== id) {
       throw error("Email already in use", 400);
     }
   }
 
   return User.findByIdAndUpdate(id, { ...data }, { new: true });
+};
+
+export const updateUserStatus = async (
+  id: string,
+  accountStatus: AccountStatus
+) => {
+  return User.findByIdAndUpdate(id, { accountStatus }, { new: true });
 };
