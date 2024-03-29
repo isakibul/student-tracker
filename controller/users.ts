@@ -1,19 +1,33 @@
 import { NextFunction, Request, Response } from "express";
+import { AccountStatus } from "../models/User";
 import * as userService from "../service/user";
 import * as authService from "../service/auth";
 import error from "../utils/error";
 
 export const getUsers = async (
-  _req: Request,
+  req: Request,
   res: Response,
   next: NextFunction
 ): Promise<void> => {
-  /**
-   * TODO: filter, sort, pagination, select
-   */
   try {
-    const users = await userService.findUsers();
-    res.status(200).json(users);
+    const { search, role, accountStatus, sortBy, sortOrder, page, limit, select } =
+      req.query;
+
+    const result = await userService.findUsers({
+      search: typeof search === "string" ? search : undefined,
+      role: typeof role === "string" ? role : undefined,
+      accountStatus:
+        typeof accountStatus === "string"
+          ? (accountStatus as AccountStatus)
+          : undefined,
+      sortBy: typeof sortBy === "string" ? sortBy : undefined,
+      sortOrder: sortOrder === "asc" ? "asc" : "desc",
+      page: page ? Number(page) : undefined,
+      limit: limit ? Number(limit) : undefined,
+      select: typeof select === "string" ? select : undefined,
+    });
+
+    res.status(200).json(result);
   } catch (e) {
     next(e);
   }
@@ -23,14 +37,16 @@ export const getUserById = async (
   req: Request,
   res: Response,
   next: NextFunction
-): Promise<void> => {
+): Promise<Response | void> => {
   const { userId } = req.params as { userId: string };
   try {
     const user = await userService.findUserByProperty("_id", userId);
-    // TODO: have to delete password from user
-    res.status(200).json(user);
+    if (!user) {
+      throw error("User not found", 404);
+    }
+    return res.status(200).json(user);
   } catch (e) {
-    next(error("User not found", 400));
+    next(e);
   }
 };
 
@@ -106,6 +122,25 @@ export const patchUserById = async (
   }
 };
 
+export const patchUserStatus = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<Response | void> => {
+  const { userId } = req.params as { userId: string };
+  const { accountStatus } = req.body as { accountStatus: AccountStatus };
+
+  try {
+    const user = await userService.updateUserStatus(userId, accountStatus);
+    if (!user) {
+      throw error("User not found", 404);
+    }
+    return res.status(200).json(user);
+  } catch (e) {
+    next(e);
+  }
+};
+
 export const deleteUserById = async (
   req: Request,
   res: Response,
@@ -121,7 +156,7 @@ export const deleteUserById = async (
     }
 
     await user.deleteOne();
-    return res.status(203).send();
+    return res.status(204).send();
   } catch (e) {
     next(e);
   }
