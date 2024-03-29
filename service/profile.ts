@@ -5,6 +5,8 @@ export interface UpsertProfileInput {
   lastName?: string;
   phone?: string;
   avatar?: string;
+  bio?: string;
+  department?: string;
 }
 
 export const findProfileByUserId = (userId: string) => {
