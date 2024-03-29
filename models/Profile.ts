@@ -5,6 +5,8 @@ export interface IProfile extends Document {
   lastName?: string;
   phone?: string;
   avatar?: string;
+  bio?: string;
+  department?: string;
   user: Types.ObjectId;
 }
 
@@ -25,6 +27,16 @@ const profileSchema = new Schema<IProfile>(
     avatar: {
       type: String,
       trim: true,
+    },
+    bio: {
+      type: String,
+      trim: true,
+      maxlength: 300,
+    },
+    department: {
+      type: String,
+      trim: true,
+      maxlength: 100,
     },
     user: {
       type: Schema.Types.ObjectId,
