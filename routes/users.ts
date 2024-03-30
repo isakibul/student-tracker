@@ -1,43 +1,44 @@
 import { Router } from "express";
 import * as userController from "../controller/users";
+import authorize from "../middleware/authorize";
+import validate from "../middleware/validate";
+import validateObjectId from "../middleware/validateObjectId";
+import {
+  createUserSchema,
+  updateUserSchema,
+  patchUserSchema,
+  updateUserStatusSchema,
+} from "../validators/user";
 
 const router = Router();
 
-/**
- * Get user by id or email
- */
-router.get("/:userId", userController.getUserById);
+router.use(authorize("ADMIN"));
 
-/**
- * Update user by id
- */
-router.put("/:userId", userController.putUserById);
-
-/**
- * Update user by id
- */
-router.patch("/:userId", userController.patchUserById);
-
-/**
- * Delete user by id
- */
-router.delete("/:userId", userController.deleteUserById);
-
-/**
- * Get all users
- * filter
- * sort
- * pagination
- * select properties
- * @method get
- * @route api/v1/users?sort=["by", "name"]
- * @visibility private
- */
+router.get("/:userId", validateObjectId("userId"), userController.getUserById);
+router.put(
+  "/:userId",
+  validateObjectId("userId"),
+  validate(updateUserSchema),
+  userController.putUserById
+);
+router.patch(
+  "/:userId/status",
+  validateObjectId("userId"),
+  validate(updateUserStatusSchema),
+  userController.patchUserStatus
+);
+router.patch(
+  "/:userId",
+  validateObjectId("userId"),
+  validate(patchUserSchema),
+  userController.patchUserById
+);
+router.delete(
+  "/:userId",
+  validateObjectId("userId"),
+  userController.deleteUserById
+);
 router.get("/", userController.getUsers);
-
-/**
- * Create a new user
- */
-router.post("/", userController.postUser);
+router.post("/", validate(createUserSchema), userController.postUser);
 
 export default router;
