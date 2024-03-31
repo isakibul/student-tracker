@@ -5,19 +5,36 @@ export interface IProfile extends Document {
   lastName?: string;
   phone?: string;
   avatar?: string;
-  user?: Types.ObjectId;
+  user: Types.ObjectId;
 }
 
-const profileSchema = new Schema<IProfile>({
-  firstName: String,
-  lastName: String,
-  phone: String,
-  avatar: String,
-  user: {
-    type: Schema.Types.ObjectId,
-    ref: "User",
+const profileSchema = new Schema<IProfile>(
+  {
+    firstName: {
+      type: String,
+      trim: true,
+    },
+    lastName: {
+      type: String,
+      trim: true,
+    },
+    phone: {
+      type: String,
+      trim: true,
+    },
+    avatar: {
+      type: String,
+      trim: true,
+    },
+    user: {
+      type: Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+      unique: true,
+    },
   },
-});
+  { timestamps: true }
+);
 
 const Profile = model<IProfile>("Profile", profileSchema);
 
