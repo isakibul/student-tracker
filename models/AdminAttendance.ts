@@ -5,6 +5,8 @@ export type AttendanceStatus = "RUNNING" | "COMPLETED";
 export interface IAdminAttendance extends Document {
   timeLimit: number;
   status: AttendanceStatus;
+  title?: string;
+  notes?: string;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -23,6 +25,16 @@ const adminAttendanceSchema = new Schema<IAdminAttendance>(
       required: true,
       enum: ["RUNNING", "COMPLETED"],
       default: "RUNNING",
+    },
+    title: {
+      type: String,
+      trim: true,
+      maxlength: 120,
+    },
+    notes: {
+      type: String,
+      trim: true,
+      maxlength: 500,
     },
   },
   { timestamps: true }
