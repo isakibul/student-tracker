@@ -2,15 +2,22 @@ import AdminAttendance, { IAdminAttendance } from "../models/AdminAttendance";
 import { isAttendanceExpired } from "../utils/attendance";
 import error from "../utils/error";
 
+export interface EnableAttendanceInput {
+  timeLimit?: number;
+  title?: string;
+  notes?: string;
+}
+
 export const enableAttendance = async (
-  timeLimit = 5
+  input: EnableAttendanceInput = {}
 ): Promise<IAdminAttendance> => {
+  const { timeLimit = 5, title, notes } = input;
   const running = await AdminAttendance.findOne({ status: "RUNNING" });
   if (running) {
     throw error("An attendance session is already running", 400);
   }
 
-  const attendance = new AdminAttendance({ timeLimit });
+  const attendance = new AdminAttendance({ timeLimit, title, notes });
   return attendance.save();
 };
 
