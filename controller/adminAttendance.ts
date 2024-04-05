@@ -8,8 +8,16 @@ export const enableAttendanceController = async (
   next: NextFunction
 ): Promise<Response | void> => {
   try {
-    const { timeLimit } = req.body as { timeLimit?: number };
-    const session = await adminAttendanceService.enableAttendance(timeLimit);
+    const { timeLimit, title, notes } = req.body as {
+      timeLimit?: number;
+      title?: string;
+      notes?: string;
+    };
+    const session = await adminAttendanceService.enableAttendance({
+      timeLimit,
+      title,
+      notes,
+    });
     return res
       .status(201)
       .json({ message: "Attendance session enabled", session });
