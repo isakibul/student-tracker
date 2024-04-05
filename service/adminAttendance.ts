@@ -12,7 +12,7 @@ export const enableAttendance = async (
   input: EnableAttendanceInput = {}
 ): Promise<IAdminAttendance> => {
   const { timeLimit = 5, title, notes } = input;
-  const running = await AdminAttendance.findOne({ status: "RUNNING" });
+  const running = await getRunningAttendance();
   if (running) {
     throw error("An attendance session is already running", 400);
   }
