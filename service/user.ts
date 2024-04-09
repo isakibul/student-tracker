@@ -36,6 +36,14 @@ export interface PaginatedUsers {
   totalPages: number;
 }
 
+const ALLOWED_SORT_FIELDS = new Set([
+  "name",
+  "email",
+  "accountStatus",
+  "createdAt",
+  "updatedAt",
+]);
+
 export const findUsers = async (
   options: FindUsersOptions = {}
 ): Promise<PaginatedUsers> => {
@@ -49,6 +57,8 @@ export const findUsers = async (
     limit = 20,
     select,
   } = options;
+
+  const safeSortBy = ALLOWED_SORT_FIELDS.has(sortBy) ? sortBy : "createdAt";
 
   const filter: FilterQuery<IUser> = {};
 
@@ -72,7 +82,7 @@ export const findUsers = async (
   const skip = (safePage - 1) * safeLimit;
 
   const query = User.find(filter)
-    .sort({ [sortBy]: sortOrder === "asc" ? 1 : -1 })
+    .sort({ [safeSortBy]: sortOrder === "asc" ? 1 : -1 })
     .skip(skip)
     .limit(safeLimit);
 
