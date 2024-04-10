@@ -1,4 +1,5 @@
 import AdminAttendance, { IAdminAttendance } from "../models/AdminAttendance";
+import { isAttendanceExpired } from "../utils/attendance";
 import error from "../utils/error";
 
 export const enableAttendance = async (
@@ -11,4 +12,19 @@ export const enableAttendance = async (
 
   const attendance = new AdminAttendance({ timeLimit });
   return attendance.save();
+};
+
+export const getRunningAttendance = async (): Promise<IAdminAttendance | null> => {
+  const running = await AdminAttendance.findOne({ status: "RUNNING" });
+  if (!running) {
+    return null;
+  }
+
+  if (isAttendanceExpired(running.createdAt, running.timeLimit)) {
+    running.status = "COMPLETED";
+    await running.save();
+    return null;
+  }
+
+  return running;
 };
