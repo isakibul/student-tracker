@@ -1,6 +1,7 @@
 import AdminAttendance, { IAdminAttendance } from "../models/AdminAttendance";
 import { isAttendanceExpired } from "../utils/attendance";
 import error from "../utils/error";
+import { parsePagination } from "../utils/pagination";
 
 export interface EnableAttendanceInput {
   timeLimit?: number;
@@ -46,16 +47,14 @@ export const disableAttendance = async (): Promise<IAdminAttendance> => {
   return running.save();
 };
 
-export const listAttendanceSessions = async (page = 1, limit = 20) => {
-  const safePage = Math.max(1, page);
-  const safeLimit = Math.min(100, Math.max(1, limit));
-  const skip = (safePage - 1) * safeLimit;
+export const listAttendanceSessions = async (rawPage = 1, rawLimit = 20) => {
+  const { page, limit, skip } = parsePagination(rawPage, rawLimit);
 
   const [items, total] = await Promise.all([
     AdminAttendance.find()
       .sort({ createdAt: -1 })
       .skip(skip)
-      .limit(safeLimit)
+      .limit(limit)
       .exec(),
     AdminAttendance.countDocuments(),
   ]);
@@ -63,8 +62,8 @@ export const listAttendanceSessions = async (page = 1, limit = 20) => {
   return {
     items,
     total,
-    page: safePage,
-    limit: safeLimit,
-    totalPages: Math.ceil(total / safeLimit),
+    page,
+    limit,
+    totalPages: Math.ceil(total / limit),
   };
 };
