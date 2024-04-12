@@ -1,6 +1,7 @@
 import { FilterQuery } from "mongoose";
 import User, { AccountStatus, IUser } from "../models/User";
 import error from "../utils/error";
+import { parsePagination } from "../utils/pagination";
 
 export interface CreateUserInput {
   name: string;
@@ -77,9 +78,7 @@ export const findUsers = async (
     filter.accountStatus = accountStatus;
   }
 
-  const safePage = Math.max(1, page);
-  const safeLimit = Math.min(100, Math.max(1, limit));
-  const skip = (safePage - 1) * safeLimit;
+  const { page: safePage, limit: safeLimit, skip } = parsePagination(page, limit);
 
   const query = User.find(filter)
     .sort({ [safeSortBy]: sortOrder === "asc" ? 1 : -1 })
