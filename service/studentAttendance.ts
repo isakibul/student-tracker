@@ -40,3 +40,31 @@ export const markStudentAttendance = async (
 
   return record.save();
 };
+
+export const getMyAttendanceHistory = async (
+  userId: string,
+  page = 1,
+  limit = 20
+) => {
+  const safePage = Math.max(1, page);
+  const safeLimit = Math.min(100, Math.max(1, limit));
+  const skip = (safePage - 1) * safeLimit;
+
+  const [items, total] = await Promise.all([
+    StudentAttendance.find({ user: userId })
+      .populate("adminAttendance")
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(safeLimit)
+      .exec(),
+    StudentAttendance.countDocuments({ user: userId }),
+  ]);
+
+  return {
+    items,
+    total,
+    page: safePage,
+    limit: safeLimit,
+    totalPages: Math.ceil(total / safeLimit),
+  };
+};
