@@ -4,6 +4,7 @@ import StudentAttendance, {
 } from "../models/StudentAttendance";
 import { isAttendanceExpired } from "../utils/attendance";
 import error from "../utils/error";
+import { parsePagination } from "../utils/pagination";
 
 export const markStudentAttendance = async (
   userId: string,
@@ -43,19 +44,17 @@ export const markStudentAttendance = async (
 
 export const getMyAttendanceHistory = async (
   userId: string,
-  page = 1,
-  limit = 20
+  rawPage = 1,
+  rawLimit = 20
 ) => {
-  const safePage = Math.max(1, page);
-  const safeLimit = Math.min(100, Math.max(1, limit));
-  const skip = (safePage - 1) * safeLimit;
+  const { page, limit, skip } = parsePagination(rawPage, rawLimit);
 
   const [items, total] = await Promise.all([
     StudentAttendance.find({ user: userId })
       .populate("adminAttendance")
       .sort({ createdAt: -1 })
       .skip(skip)
-      .limit(safeLimit)
+      .limit(limit)
       .exec(),
     StudentAttendance.countDocuments({ user: userId }),
   ]);
@@ -63,8 +62,8 @@ export const getMyAttendanceHistory = async (
   return {
     items,
     total,
-    page: safePage,
-    limit: safeLimit,
-    totalPages: Math.ceil(total / safeLimit),
+    page,
+    limit,
+    totalPages: Math.ceil(total / limit),
   };
 };
