@@ -43,3 +43,16 @@ export const formatAttendeesCsv = (rows: CsvAttendeeRow[]): string => {
   );
   return [header, ...lines].join("\n");
 };
+
+export const getRemainingMinutes = (
+  createdAt: Date,
+  timeLimitMinutes: number,
+  now: Date = new Date()
+): number => {
+  const expiresAt = createdAt.getTime() + timeLimitMinutes * 60 * 1000;
+  const diffMs = expiresAt - now.getTime();
+  if (diffMs <= 0) {
+    return 0;
+  }
+  return Math.ceil(diffMs / 60000);
+};
