@@ -1,5 +1,6 @@
 import { NextFunction, Request, Response } from "express";
 import * as attendanceReportService from "../service/attendanceReport";
+import { parseDateRange } from "../utils/dateRange";
 
 export const getSessionReportController = async (
   req: Request,
@@ -46,15 +47,12 @@ export const getMyAttendanceSummaryController = async (
   }
 
   try {
-    const fromDate =
-      typeof req.query.from === "string" ? new Date(req.query.from) : undefined;
-    const toDate =
-      typeof req.query.to === "string" ? new Date(req.query.to) : undefined;
+    const { from, to } = parseDateRange(req.query.from, req.query.to);
 
     const summary = await attendanceReportService.getStudentAttendanceSummary(
       String(req.user._id),
-      fromDate && !Number.isNaN(fromDate.getTime()) ? fromDate : undefined,
-      toDate && !Number.isNaN(toDate.getTime()) ? toDate : undefined
+      from,
+      to
     );
 
     return res.status(200).json(summary);
