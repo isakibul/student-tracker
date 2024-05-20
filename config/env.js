@@ -1,19 +1,6 @@
-import "dotenv/config";
+require("dotenv").config();
 
-export interface EnvConfig {
-  port: number;
-  nodeEnv: string;
-  corsOrigin: string;
-  mongodbUri: string;
-  jwtSecret: string;
-  jwtExpiresIn: string;
-  jwtRefreshSecret: string;
-  jwtRefreshExpiresIn: string;
-  rateLimitWindowMs: number;
-  rateLimitMax: number;
-}
-
-const env: EnvConfig = {
+const env = {
   port: Number(process.env.PORT) || 4000,
   nodeEnv: process.env.NODE_ENV || "development",
   corsOrigin: process.env.CORS_ORIGIN || "*",
@@ -26,4 +13,4 @@ const env: EnvConfig = {
   rateLimitMax: Number(process.env.RATE_LIMIT_MAX) || 100,
 };
 
-export default env;
+module.exports = env;
