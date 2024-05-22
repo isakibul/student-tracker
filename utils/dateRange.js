@@ -1,10 +1,5 @@
-export interface DateRange {
-  from?: Date;
-  to?: Date;
-}
-
-export const parseDateRange = (rawFrom?: unknown, rawTo?: unknown): DateRange => {
-  const result: DateRange = {};
+const parseDateRange = (rawFrom, rawTo) => {
+  const result = {};
 
   if (typeof rawFrom === "string" && rawFrom.trim()) {
     const parsed = new Date(rawFrom);
@@ -22,3 +17,5 @@ export const parseDateRange = (rawFrom?: unknown, rawTo?: unknown): DateRange =>
 
   return result;
 };
+
+module.exports = { parseDateRange };
