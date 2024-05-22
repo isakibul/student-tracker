@@ -1,15 +1,9 @@
-export interface PaginationParams {
-  page: number;
-  limit: number;
-  skip: number;
-}
-
-export const parsePagination = (
-  rawPage?: unknown,
-  rawLimit?: unknown,
+const parsePagination = (
+  rawPage,
+  rawLimit,
   defaultLimit = 20,
   maxLimit = 100
-): PaginationParams => {
+) => {
   const parsedPage = Number(rawPage);
   const parsedLimit = Number(rawLimit);
 
@@ -26,3 +20,5 @@ export const parsePagination = (
     skip: (page - 1) * limit,
   };
 };
+
+module.exports = { parsePagination };
