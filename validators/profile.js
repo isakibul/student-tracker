@@ -1,6 +1,6 @@
-import { z } from "zod";
+const { z } = require("zod");
 
-export const updateProfileSchema = z.object({
+const updateProfileSchema = z.object({
   firstName: z.string().trim().min(1).max(50).optional(),
   lastName: z.string().trim().min(1).max(50).optional(),
   phone: z.string().trim().min(6).max(20).optional(),
@@ -8,3 +8,5 @@ export const updateProfileSchema = z.object({
   bio: z.string().trim().max(300).optional(),
   department: z.string().trim().max(100).optional(),
 });
+
+module.exports = { updateProfileSchema };
