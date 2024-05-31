@@ -1,5 +1,5 @@
-import rateLimit from "express-rate-limit";
-import env from "../config/env";
+const rateLimit = require("express-rate-limit");
+const env = require("../config/env");
 
 const apiRateLimiter = rateLimit({
   windowMs: env.rateLimitWindowMs,
@@ -11,9 +11,7 @@ const apiRateLimiter = rateLimit({
   },
 });
 
-export default apiRateLimiter;
-
-export const authRateLimiter = rateLimit({
+const authRateLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 20,
   standardHeaders: true,
@@ -22,3 +20,6 @@ export const authRateLimiter = rateLimit({
     message: "Too many authentication attempts, please try again later.",
   },
 });
+
+module.exports = apiRateLimiter;
+module.exports.authRateLimiter = authRateLimiter;
