@@ -1,10 +1,4 @@
-import { NextFunction, Request, Response } from "express";
-
-const requestLogger = (
-  req: Request,
-  res: Response,
-  next: NextFunction
-): void => {
+const requestLogger = (req, res, next) => {
   const start = Date.now();
 
   res.on("finish", () => {
@@ -18,4 +12,4 @@ const requestLogger = (
   next();
 };
 
-export default requestLogger;
+module.exports = requestLogger;
