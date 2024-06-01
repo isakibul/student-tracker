@@ -1,10 +1,5 @@
-import { NextFunction, Request, Response } from "express";
-import { ZodType } from "zod";
-
-type RequestPart = "body" | "query" | "params";
-
-const validate = (schema: ZodType, target: RequestPart = "body") => {
-  return (req: Request, res: Response, next: NextFunction): Response | void => {
+const validate = (schema, target = "body") => {
+  return (req, res, next) => {
     const result = schema.safeParse(req[target]);
 
     if (!result.success) {
@@ -26,4 +21,4 @@ const validate = (schema: ZodType, target: RequestPart = "body") => {
   };
 };
 
-export default validate;
+module.exports = validate;
