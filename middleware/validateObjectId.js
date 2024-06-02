@@ -1,8 +1,7 @@
-import { NextFunction, Request, Response } from "express";
-import { Types } from "mongoose";
+const { Types } = require("mongoose");
 
 const validateObjectId = (paramName = "id") => {
-  return (req: Request, res: Response, next: NextFunction): Response | void => {
+  return (req, res, next) => {
     const value = req.params[paramName];
 
     if (typeof value !== "string" || !Types.ObjectId.isValid(value)) {
@@ -13,4 +12,4 @@ const validateObjectId = (paramName = "id") => {
   };
 };
 
-export default validateObjectId;
+module.exports = validateObjectId;
