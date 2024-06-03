@@ -1,25 +1,8 @@
-import { NextFunction, Request, Response } from "express";
-import jwt, { JwtPayload } from "jsonwebtoken";
-import env from "../config/env";
-import User, { IUser } from "../models/User";
+const jwt = require("jsonwebtoken");
+const env = require("../config/env");
+const User = require("../models/User");
 
-declare global {
-  namespace Express {
-    interface Request {
-      user?: IUser;
-    }
-  }
-}
-
-interface DecodedToken extends JwtPayload {
-  _id: string;
-}
-
-const authenticate = async (
-  req: Request,
-  res: Response,
-  next: NextFunction
-): Promise<Response | void> => {
+const authenticate = async (req, res, next) => {
   try {
     const authHeader = req.headers.authorization;
 
@@ -27,7 +10,7 @@ const authenticate = async (
       return res.status(401).json({ message: "Unauthorized!" });
     }
     const token = authHeader.split(" ")[1];
-    const decoded = jwt.verify(token, env.jwtSecret) as DecodedToken;
+    const decoded = jwt.verify(token, env.jwtSecret);
 
     const user = await User.findById(decoded._id);
 
@@ -46,4 +29,4 @@ const authenticate = async (
   }
 };
 
-export default authenticate;
+module.exports = authenticate;
