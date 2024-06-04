@@ -1,18 +1,6 @@
-import { NextFunction, Request, Response } from "express";
-import env from "../config/env";
-import { AppError } from "../utils/error";
+const env = require("../config/env");
 
-interface MongoDuplicateError extends AppError {
-  code?: number;
-  keyValue?: Record<string, unknown>;
-}
-
-const errorHandler = (
-  err: MongoDuplicateError,
-  req: Request,
-  res: Response,
-  _next: NextFunction
-): Response => {
+const errorHandler = (err, req, res, _next) => {
   if (err.name === "ValidationError") {
     return res.status(400).json({ message: err.message });
   }
@@ -40,4 +28,4 @@ const errorHandler = (
   });
 };
 
-export default errorHandler;
+module.exports = errorHandler;
