@@ -1,41 +1,6 @@
-import { FilterQuery } from "mongoose";
-import User, { AccountStatus, IUser } from "../models/User";
-import error from "../utils/error";
-import { parsePagination } from "../utils/pagination";
-
-export interface CreateUserInput {
-  name: string;
-  email: string;
-  password: string;
-  roles?: string[];
-  accountStatus?: AccountStatus;
-}
-
-export interface UpdateUserInput {
-  name?: string;
-  email?: string;
-  roles?: string[];
-  accountStatus?: AccountStatus;
-}
-
-export interface FindUsersOptions {
-  search?: string;
-  role?: string;
-  accountStatus?: AccountStatus;
-  sortBy?: string;
-  sortOrder?: "asc" | "desc";
-  page?: number;
-  limit?: number;
-  select?: string;
-}
-
-export interface PaginatedUsers {
-  items: IUser[];
-  total: number;
-  page: number;
-  limit: number;
-  totalPages: number;
-}
+const User = require("../models/User");
+const error = require("../utils/error");
+const { parsePagination } = require("../utils/pagination");
 
 const ALLOWED_SORT_FIELDS = new Set([
   "name",
@@ -45,9 +10,7 @@ const ALLOWED_SORT_FIELDS = new Set([
   "updatedAt",
 ]);
 
-export const findUsers = async (
-  options: FindUsersOptions = {}
-): Promise<PaginatedUsers> => {
+const findUsers = async (options = {}) => {
   const {
     search,
     role,
@@ -60,8 +23,7 @@ export const findUsers = async (
   } = options;
 
   const safeSortBy = ALLOWED_SORT_FIELDS.has(sortBy) ? sortBy : "createdAt";
-
-  const filter: FilterQuery<IUser> = {};
+  const filter = {};
 
   if (search) {
     filter.$or = [
@@ -110,20 +72,14 @@ export const findUsers = async (
   };
 };
 
-export const findUserByProperty = (key: string, value: string) => {
+const findUserByProperty = (key, value) => {
   if (key === "_id") {
     return User.findById(value);
   }
   return User.findOne({ [key]: value });
 };
 
-export const createNewUser = ({
-  name,
-  email,
-  password,
-  roles,
-  accountStatus,
-}: CreateUserInput): Promise<IUser> => {
+const createNewUser = ({ name, email, password, roles, accountStatus }) => {
   const user = new User({
     name,
     email,
@@ -134,7 +90,7 @@ export const createNewUser = ({
   return user.save();
 };
 
-export const updateUser = async (id: string, data: UpdateUserInput) => {
+const updateUser = async (id, data) => {
   if (data.email) {
     const user = await findUserByProperty("email", data.email);
 
@@ -146,9 +102,14 @@ export const updateUser = async (id: string, data: UpdateUserInput) => {
   return User.findByIdAndUpdate(id, { ...data }, { new: true });
 };
 
-export const updateUserStatus = async (
-  id: string,
-  accountStatus: AccountStatus
-) => {
+const updateUserStatus = async (id, accountStatus) => {
   return User.findByIdAndUpdate(id, { accountStatus }, { new: true });
+};
+
+module.exports = {
+  findUsers,
+  findUserByProperty,
+  createNewUser,
+  updateUser,
+  updateUserStatus,
 };
