@@ -1,26 +1,16 @@
-import bcrypt from "bcryptjs";
-import jwt, { SignOptions } from "jsonwebtoken";
-import env from "../config/env";
-import { findUserByProperty, createNewUser, CreateUserInput } from "./user";
-import error from "../utils/error";
+const bcrypt = require("bcryptjs");
+const jwt = require("jsonwebtoken");
+const env = require("../config/env");
+const { findUserByProperty, createNewUser } = require("./user");
+const error = require("../utils/error");
 
-export interface LoginInput {
-  email: string;
-  password: string;
-}
-
-export interface AuthTokens {
-  token: string;
-  refreshToken: string;
-}
-
-export const registerService = async ({
+const registerService = async ({
   name,
   email,
   password,
   roles,
   accountStatus,
-}: CreateUserInput) => {
+}) => {
   const user = await findUserByProperty("email", email);
 
   if (user) throw error("User already exists!", 400);
@@ -30,10 +20,7 @@ export const registerService = async ({
   return createNewUser({ name, email, password: hash, roles, accountStatus });
 };
 
-export const loginService = async ({
-  email,
-  password,
-}: LoginInput): Promise<AuthTokens> => {
+const loginService = async ({ email, password }) => {
   const user = await findUserByProperty("email", email);
 
   if (!user) throw error("Invalid credential!", 400);
@@ -55,22 +42,18 @@ export const loginService = async ({
   };
 
   const token = jwt.sign(payload, env.jwtSecret, {
-    expiresIn: env.jwtExpiresIn as SignOptions["expiresIn"],
+    expiresIn: env.jwtExpiresIn,
   });
 
   const refreshToken = jwt.sign({ _id: user._id }, env.jwtRefreshSecret, {
-    expiresIn: env.jwtRefreshExpiresIn as SignOptions["expiresIn"],
+    expiresIn: env.jwtRefreshExpiresIn,
   });
 
   return { token, refreshToken };
 };
 
-export const refreshTokenService = async (
-  refreshToken: string
-): Promise<AuthTokens> => {
-  const decoded = jwt.verify(refreshToken, env.jwtRefreshSecret) as {
-    _id: string;
-  };
+const refreshTokenService = async (refreshToken) => {
+  const decoded = jwt.verify(refreshToken, env.jwtRefreshSecret);
 
   const user = await findUserByProperty("_id", decoded._id);
   if (!user) {
@@ -90,21 +73,17 @@ export const refreshTokenService = async (
   };
 
   const token = jwt.sign(payload, env.jwtSecret, {
-    expiresIn: env.jwtExpiresIn as SignOptions["expiresIn"],
+    expiresIn: env.jwtExpiresIn,
   });
 
   const nextRefreshToken = jwt.sign({ _id: user._id }, env.jwtRefreshSecret, {
-    expiresIn: env.jwtRefreshExpiresIn as SignOptions["expiresIn"],
+    expiresIn: env.jwtRefreshExpiresIn,
   });
 
   return { token, refreshToken: nextRefreshToken };
 };
 
-export const changePasswordService = async (
-  userId: string,
-  currentPassword: string,
-  newPassword: string
-): Promise<void> => {
+const changePasswordService = async (userId, currentPassword, newPassword) => {
   const user = await findUserByProperty("_id", userId);
   if (!user) {
     throw error("User not found", 404);
@@ -118,4 +97,11 @@ export const changePasswordService = async (
   const salt = await bcrypt.genSalt(10);
   user.password = await bcrypt.hash(newPassword, salt);
   await user.save();
+};
+
+module.exports = {
+  registerService,
+  loginService,
+  refreshTokenService,
+  changePasswordService,
 };
