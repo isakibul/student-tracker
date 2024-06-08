@@ -1,14 +1,13 @@
-import AdminAttendance from "../models/AdminAttendance";
-import StudentAttendance from "../models/StudentAttendance";
-import User, { IUser } from "../models/User";
-import {
+const AdminAttendance = require("../models/AdminAttendance");
+const StudentAttendance = require("../models/StudentAttendance");
+const User = require("../models/User");
+const {
   calculateAttendancePercentage,
-  CsvAttendeeRow,
   formatAttendeesCsv,
-} from "../utils/attendance";
-import error from "../utils/error";
+} = require("../utils/attendance");
+const error = require("../utils/error");
 
-export const getSessionReport = async (sessionId: string) => {
+const getSessionReport = async (sessionId) => {
   const session = await AdminAttendance.findById(sessionId);
   if (!session) {
     throw error("Attendance session not found", 404);
@@ -16,7 +15,7 @@ export const getSessionReport = async (sessionId: string) => {
 
   const [records, totalStudents] = await Promise.all([
     StudentAttendance.find({ adminAttendance: sessionId })
-      .populate<{ user: IUser }>("user", "-password")
+      .populate("user", "-password")
       .sort({ createdAt: 1 })
       .exec(),
     User.countDocuments({ roles: "STUDENT" }),
@@ -38,10 +37,10 @@ export const getSessionReport = async (sessionId: string) => {
   };
 };
 
-export const exportSessionCsv = async (sessionId: string): Promise<string> => {
+const exportSessionCsv = async (sessionId) => {
   const report = await getSessionReport(sessionId);
 
-  const rows: CsvAttendeeRow[] = report.attendees.map((entry) => ({
+  const rows = report.attendees.map((entry) => ({
     studentId: entry.student ? String(entry.student._id) : "",
     name: entry.student ? entry.student.name : "",
     email: entry.student ? entry.student.email : "",
@@ -51,12 +50,8 @@ export const exportSessionCsv = async (sessionId: string): Promise<string> => {
   return formatAttendeesCsv(rows);
 };
 
-export const getStudentAttendanceSummary = async (
-  userId: string,
-  fromDate?: Date,
-  toDate?: Date
-) => {
-  const dateFilter: Record<string, Date> = {};
+const getStudentAttendanceSummary = async (userId, fromDate, toDate) => {
+  const dateFilter = {};
   if (fromDate) dateFilter.$gte = fromDate;
   if (toDate) dateFilter.$lte = toDate;
 
@@ -84,4 +79,10 @@ export const getStudentAttendanceSummary = async (
       totalSessions
     ),
   };
+};
+
+module.exports = {
+  getSessionReport,
+  exportSessionCsv,
+  getStudentAttendanceSummary,
 };
