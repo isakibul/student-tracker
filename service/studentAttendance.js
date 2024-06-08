@@ -1,15 +1,10 @@
-import AdminAttendance from "../models/AdminAttendance";
-import StudentAttendance, {
-  IStudentAttendance,
-} from "../models/StudentAttendance";
-import { isAttendanceExpired } from "../utils/attendance";
-import error from "../utils/error";
-import { parsePagination } from "../utils/pagination";
+const AdminAttendance = require("../models/AdminAttendance");
+const StudentAttendance = require("../models/StudentAttendance");
+const { isAttendanceExpired } = require("../utils/attendance");
+const error = require("../utils/error");
+const { parsePagination } = require("../utils/pagination");
 
-export const markStudentAttendance = async (
-  userId: string,
-  adminAttendanceId: string
-): Promise<IStudentAttendance> => {
+const markStudentAttendance = async (userId, adminAttendanceId) => {
   const session = await AdminAttendance.findById(adminAttendanceId);
   if (!session) {
     throw error("Attendance session not found", 404);
@@ -42,11 +37,7 @@ export const markStudentAttendance = async (
   return record.save();
 };
 
-export const getMyAttendanceHistory = async (
-  userId: string,
-  rawPage = 1,
-  rawLimit = 20
-) => {
+const getMyAttendanceHistory = async (userId, rawPage = 1, rawLimit = 20) => {
   const { page, limit, skip } = parsePagination(rawPage, rawLimit);
 
   const [items, total] = await Promise.all([
@@ -66,4 +57,9 @@ export const getMyAttendanceHistory = async (
     limit,
     totalPages: Math.ceil(total / limit),
   };
+};
+
+module.exports = {
+  markStudentAttendance,
+  getMyAttendanceHistory,
 };
