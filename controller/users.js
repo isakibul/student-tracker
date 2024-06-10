@@ -1,14 +1,8 @@
-import { NextFunction, Request, Response } from "express";
-import { AccountStatus } from "../models/User";
-import * as userService from "../service/user";
-import * as authService from "../service/auth";
-import error from "../utils/error";
+const userService = require("../service/user");
+const authService = require("../service/auth");
+const error = require("../utils/error");
 
-export const getUsers = async (
-  req: Request,
-  res: Response,
-  next: NextFunction
-): Promise<void> => {
+const getUsers = async (req, res, next) => {
   try {
     const { search, role, accountStatus, sortBy, sortOrder, page, limit, select } =
       req.query;
@@ -16,10 +10,7 @@ export const getUsers = async (
     const result = await userService.findUsers({
       search: typeof search === "string" ? search : undefined,
       role: typeof role === "string" ? role : undefined,
-      accountStatus:
-        typeof accountStatus === "string"
-          ? (accountStatus as AccountStatus)
-          : undefined,
+      accountStatus: typeof accountStatus === "string" ? accountStatus : undefined,
       sortBy: typeof sortBy === "string" ? sortBy : undefined,
       sortOrder: sortOrder === "asc" ? "asc" : "desc",
       page: page ? Number(page) : undefined,
@@ -33,12 +24,8 @@ export const getUsers = async (
   }
 };
 
-export const getUserById = async (
-  req: Request,
-  res: Response,
-  next: NextFunction
-): Promise<Response | void> => {
-  const { userId } = req.params as { userId: string };
+const getUserById = async (req, res, next) => {
+  const { userId } = req.params;
   try {
     const user = await userService.findUserByProperty("_id", userId);
     if (!user) {
@@ -50,11 +37,7 @@ export const getUserById = async (
   }
 };
 
-export const postUser = async (
-  req: Request,
-  res: Response,
-  next: NextFunction
-): Promise<void> => {
+const postUser = async (req, res, next) => {
   const { name, email, password, roles, accountStatus } = req.body;
   try {
     const user = await authService.registerService({
@@ -70,12 +53,8 @@ export const postUser = async (
   }
 };
 
-export const putUserById = async (
-  req: Request,
-  res: Response,
-  next: NextFunction
-): Promise<Response | void> => {
-  const { userId } = req.params as { userId: string };
+const putUserById = async (req, res, next) => {
+  const { userId } = req.params;
   const { name, email, roles, accountStatus } = req.body;
 
   try {
@@ -96,12 +75,8 @@ export const putUserById = async (
   }
 };
 
-export const patchUserById = async (
-  req: Request,
-  res: Response,
-  next: NextFunction
-): Promise<Response | void> => {
-  const { userId } = req.params as { userId: string };
+const patchUserById = async (req, res, next) => {
+  const { userId } = req.params;
   const { name, roles, accountStatus } = req.body;
 
   try {
@@ -122,13 +97,9 @@ export const patchUserById = async (
   }
 };
 
-export const patchUserStatus = async (
-  req: Request,
-  res: Response,
-  next: NextFunction
-): Promise<Response | void> => {
-  const { userId } = req.params as { userId: string };
-  const { accountStatus } = req.body as { accountStatus: AccountStatus };
+const patchUserStatus = async (req, res, next) => {
+  const { userId } = req.params;
+  const { accountStatus } = req.body;
 
   try {
     const user = await userService.updateUserStatus(userId, accountStatus);
@@ -141,12 +112,8 @@ export const patchUserStatus = async (
   }
 };
 
-export const deleteUserById = async (
-  req: Request,
-  res: Response,
-  next: NextFunction
-): Promise<Response | void> => {
-  const { userId } = req.params as { userId: string };
+const deleteUserById = async (req, res, next) => {
+  const { userId } = req.params;
 
   try {
     const user = await userService.findUserByProperty("_id", userId);
@@ -160,4 +127,14 @@ export const deleteUserById = async (
   } catch (e) {
     next(e);
   }
+};
+
+module.exports = {
+  getUsers,
+  getUserById,
+  postUser,
+  putUserById,
+  patchUserById,
+  patchUserStatus,
+  deleteUserById,
 };
