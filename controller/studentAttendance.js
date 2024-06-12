@@ -1,18 +1,13 @@
-import { NextFunction, Request, Response } from "express";
-import * as adminAttendanceService from "../service/adminAttendance";
-import * as studentAttendanceService from "../service/studentAttendance";
-import error from "../utils/error";
+const adminAttendanceService = require("../service/adminAttendance");
+const studentAttendanceService = require("../service/studentAttendance");
+const error = require("../utils/error");
 
-export const submitAttendanceController = async (
-  req: Request,
-  res: Response,
-  next: NextFunction
-): Promise<Response | void> => {
+const submitAttendanceController = async (req, res, next) => {
   if (!req.user) {
     return res.status(401).json({ message: "Unauthorized!" });
   }
 
-  const { id } = req.params as { id: string };
+  const { id } = req.params;
 
   try {
     const record = await studentAttendanceService.markStudentAttendance(
@@ -28,11 +23,7 @@ export const submitAttendanceController = async (
   }
 };
 
-export const getStudentAttendanceStatusController = async (
-  _req: Request,
-  res: Response,
-  next: NextFunction
-): Promise<Response | void> => {
+const getStudentAttendanceStatusController = async (_req, res, next) => {
   try {
     const running = await adminAttendanceService.getRunningAttendance();
     if (!running) {
@@ -44,11 +35,7 @@ export const getStudentAttendanceStatusController = async (
   }
 };
 
-export const getMyAttendanceHistoryController = async (
-  req: Request,
-  res: Response,
-  next: NextFunction
-): Promise<Response | void> => {
+const getMyAttendanceHistoryController = async (req, res, next) => {
   if (!req.user) {
     return res.status(401).json({ message: "Unauthorized!" });
   }
@@ -65,4 +52,10 @@ export const getMyAttendanceHistoryController = async (
   } catch (e) {
     next(e);
   }
+};
+
+module.exports = {
+  submitAttendanceController,
+  getStudentAttendanceStatusController,
+  getMyAttendanceHistoryController,
 };
