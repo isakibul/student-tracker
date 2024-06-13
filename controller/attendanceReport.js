@@ -1,13 +1,8 @@
-import { NextFunction, Request, Response } from "express";
-import * as attendanceReportService from "../service/attendanceReport";
-import { parseDateRange } from "../utils/dateRange";
+const attendanceReportService = require("../service/attendanceReport");
+const { parseDateRange } = require("../utils/dateRange");
 
-export const getSessionReportController = async (
-  req: Request,
-  res: Response,
-  next: NextFunction
-): Promise<Response | void> => {
-  const { id } = req.params as { id: string };
+const getSessionReportController = async (req, res, next) => {
+  const { id } = req.params;
 
   try {
     const report = await attendanceReportService.getSessionReport(id);
@@ -17,12 +12,8 @@ export const getSessionReportController = async (
   }
 };
 
-export const exportSessionCsvController = async (
-  req: Request,
-  res: Response,
-  next: NextFunction
-): Promise<Response | void> => {
-  const { id } = req.params as { id: string };
+const exportSessionCsvController = async (req, res, next) => {
+  const { id } = req.params;
 
   try {
     const csv = await attendanceReportService.exportSessionCsv(id);
@@ -37,11 +28,7 @@ export const exportSessionCsvController = async (
   }
 };
 
-export const getMyAttendanceSummaryController = async (
-  req: Request,
-  res: Response,
-  next: NextFunction
-): Promise<Response | void> => {
+const getMyAttendanceSummaryController = async (req, res, next) => {
   if (!req.user) {
     return res.status(401).json({ message: "Unauthorized!" });
   }
@@ -59,4 +46,10 @@ export const getMyAttendanceSummaryController = async (
   } catch (e) {
     next(e);
   }
+};
+
+module.exports = {
+  getSessionReportController,
+  exportSessionCsvController,
+  getMyAttendanceSummaryController,
 };
