@@ -1,24 +1,29 @@
-import { Router } from "express";
-import {
+const { Router } = require("express");
+const {
   registerController,
   loginController,
   getCurrentUserController,
   refreshTokenController,
   changePasswordController,
-} from "../controller/auth";
-import authenticate from "../middleware/authenticate";
-import { authRateLimiter } from "../middleware/rateLimiter";
-import validate from "../middleware/validate";
-import {
+} = require("../controller/auth");
+const authenticate = require("../middleware/authenticate");
+const { authRateLimiter } = require("../middleware/rateLimiter");
+const validate = require("../middleware/validate");
+const {
   registerSchema,
   loginSchema,
   refreshTokenSchema,
   changePasswordSchema,
-} from "../validators/auth";
+} = require("../validators/auth");
 
 const router = Router();
 
-router.post("/register", authRateLimiter, validate(registerSchema), registerController);
+router.post(
+  "/register",
+  authRateLimiter,
+  validate(registerSchema),
+  registerController
+);
 router.post("/login", authRateLimiter, validate(loginSchema), loginController);
 router.post("/refresh", validate(refreshTokenSchema), refreshTokenController);
 router.get("/me", authenticate, getCurrentUserController);
@@ -29,4 +34,4 @@ router.patch(
   changePasswordController
 );
 
-export default router;
+module.exports = router;
