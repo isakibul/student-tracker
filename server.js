@@ -1,18 +1,19 @@
-import cors from "cors";
-import express, { Request, Response } from "express";
-import helmet from "helmet";
-import mongoose from "mongoose";
-import env from "./config/env";
-import connectDatabase, { disconnectDatabase } from "./db";
-import authenticate from "./middleware/authenticate";
-import errorHandler from "./middleware/errorHandler";
-import requestLogger from "./middleware/logger";
-import notFoundHandler from "./middleware/notFound";
-import apiRateLimiter from "./middleware/rateLimiter";
-import requestIdMiddleware from "./middleware/requestId";
-import routes from "./routes";
+const cors = require("cors");
+const express = require("express");
+const helmet = require("helmet");
+const mongoose = require("mongoose");
+const env = require("./config/env");
+const connectDatabase = require("./db");
+const { disconnectDatabase } = require("./db");
+const authenticate = require("./middleware/authenticate");
+const errorHandler = require("./middleware/errorHandler");
+const requestLogger = require("./middleware/logger");
+const notFoundHandler = require("./middleware/notFound");
+const apiRateLimiter = require("./middleware/rateLimiter");
+const requestIdMiddleware = require("./middleware/requestId");
+const routes = require("./routes");
 
-export const app = express();
+const app = express();
 const PORT = env.port;
 
 app.use(helmet());
@@ -22,7 +23,7 @@ app.use(requestLogger);
 app.use(apiRateLimiter);
 app.use(express.json({ limit: "1mb" }));
 
-app.get("/health", (_req: Request, res: Response) => {
+app.get("/health", (_req, res) => {
   const dbStates = ["disconnected", "connected", "connecting", "disconnecting"];
   const mem = process.memoryUsage();
   return res.status(200).json({
@@ -37,7 +38,7 @@ app.get("/health", (_req: Request, res: Response) => {
 
 app.use(routes);
 
-app.get("/private", authenticate, (req: Request, res: Response) => {
+app.get("/private", authenticate, (req, res) => {
   return res.status(200).json({ message: "Iam private!", user: req.user });
 });
 
@@ -57,7 +58,7 @@ connectDatabase(dbConnectionString)
       console.log(`Serving on port ${PORT}`);
     });
 
-    const shutdown = async (signal: string) => {
+    const shutdown = async (signal) => {
       console.log(`Received ${signal}, shutting down gracefully...`);
       server.close(async () => {
         await disconnectDatabase();
@@ -68,6 +69,8 @@ connectDatabase(dbConnectionString)
     process.on("SIGTERM", () => void shutdown("SIGTERM"));
     process.on("SIGINT", () => void shutdown("SIGINT"));
   })
-  .catch((err: unknown) => {
+  .catch((err) => {
     console.error("Error connecting to MongoDB:", err);
   });
+
+module.exports = { app };
