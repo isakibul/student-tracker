@@ -1,24 +1,17 @@
-import { Request, Response } from "express";
 import { describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import authorize from "../middleware/authorize";
 import errorHandler from "../middleware/errorHandler";
 import validate from "../middleware/validate";
 
-const createMockResponse = () => {
-  const res = {
-    status: vi.fn().mockReturnThis(),
-    json: vi.fn().mockReturnThis(),
-  };
-  return res as unknown as Response & {
-    status: ReturnType<typeof vi.fn>;
-    json: ReturnType<typeof vi.fn>;
-  };
-};
+const createMockResponse = () => ({
+  status: vi.fn().mockReturnThis(),
+  json: vi.fn().mockReturnThis(),
+});
 
 describe("authorize middleware", () => {
   it("returns 401 when req.user is missing", () => {
-    const req = {} as Request;
+    const req = {};
     const res = createMockResponse();
     const next = vi.fn();
 
@@ -28,7 +21,7 @@ describe("authorize middleware", () => {
   });
 
   it("returns 403 when user lacks required role", () => {
-    const req = { user: { roles: ["STUDENT"] } } as unknown as Request;
+    const req = { user: { roles: ["STUDENT"] } };
     const res = createMockResponse();
     const next = vi.fn();
 
@@ -38,7 +31,7 @@ describe("authorize middleware", () => {
   });
 
   it("calls next when user has required role", () => {
-    const req = { user: { roles: ["ADMIN"] } } as unknown as Request;
+    const req = { user: { roles: ["ADMIN"] } };
     const res = createMockResponse();
     const next = vi.fn();
 
@@ -51,7 +44,7 @@ describe("validate middleware", () => {
   const schema = z.object({ name: z.string().min(3) });
 
   it("returns 400 on invalid body", () => {
-    const req = { body: { name: "a" } } as Request;
+    const req = { body: { name: "a" } };
     const res = createMockResponse();
     const next = vi.fn();
 
@@ -61,7 +54,7 @@ describe("validate middleware", () => {
   });
 
   it("calls next on valid body", () => {
-    const req = { body: { name: "Alice" } } as Request;
+    const req = { body: { name: "Alice" } };
     const res = createMockResponse();
     const next = vi.fn();
 
@@ -72,7 +65,7 @@ describe("validate middleware", () => {
 
 describe("errorHandler middleware", () => {
   it("maps duplicate key error 11000 to 409", () => {
-    const req = {} as Request;
+    const req = {};
     const res = createMockResponse();
     const next = vi.fn();
 
