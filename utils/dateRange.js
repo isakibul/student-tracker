@@ -1,16 +1,20 @@
+const isValidDate = (value) => {
+  return value instanceof Date && !Number.isNaN(value.getTime());
+};
+
 const parseDateRange = (rawFrom, rawTo) => {
   const result = {};
 
   if (typeof rawFrom === "string" && rawFrom.trim()) {
     const parsed = new Date(rawFrom);
-    if (!Number.isNaN(parsed.getTime())) {
+    if (isValidDate(parsed)) {
       result.from = parsed;
     }
   }
 
   if (typeof rawTo === "string" && rawTo.trim()) {
     const parsed = new Date(rawTo);
-    if (!Number.isNaN(parsed.getTime())) {
+    if (isValidDate(parsed)) {
       result.to = parsed;
     }
   }
@@ -18,4 +22,4 @@ const parseDateRange = (rawFrom, rawTo) => {
   return result;
 };
 
-module.exports = { parseDateRange };
+module.exports = { isValidDate, parseDateRange };
