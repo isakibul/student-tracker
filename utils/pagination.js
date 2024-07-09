@@ -21,4 +21,11 @@ const parsePagination = (
   };
 };
 
-module.exports = { parsePagination };
+const calculateTotalPages = (total, limit) => {
+  if (!limit || limit <= 0) {
+    return 0;
+  }
+  return Math.ceil(Math.max(0, total) / limit);
+};
+
+module.exports = { parsePagination, calculateTotalPages };
