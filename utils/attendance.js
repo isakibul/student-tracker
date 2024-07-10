@@ -3,6 +3,13 @@ const isAttendanceExpired = (createdAt, timeLimitMinutes, now = new Date()) => {
   return now.getTime() > expiresAt;
 };
 
+const isAttendanceActive = (session, now = new Date()) => {
+  if (!session || session.status !== "RUNNING") {
+    return false;
+  }
+  return !isAttendanceExpired(session.createdAt, session.timeLimit, now);
+};
+
 const calculateAttendancePercentage = (attendedCount, totalSessions) => {
   if (totalSessions <= 0) {
     return 0;
@@ -41,6 +48,7 @@ const getRemainingMinutes = (createdAt, timeLimitMinutes, now = new Date()) => {
 
 module.exports = {
   isAttendanceExpired,
+  isAttendanceActive,
   calculateAttendancePercentage,
   formatAttendeesCsv,
   getRemainingMinutes,
