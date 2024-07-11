@@ -46,10 +46,22 @@ const getRemainingMinutes = (createdAt, timeLimitMinutes, now = new Date()) => {
   return Math.ceil(diffMs / 60000);
 };
 
+const formatSessionSummary = (session, now = new Date()) => {
+  return {
+    id: session._id,
+    title: session.title || null,
+    status: session.status,
+    timeLimit: session.timeLimit,
+    remainingMinutes: getRemainingMinutes(session.createdAt, session.timeLimit, now),
+    createdAt: session.createdAt,
+  };
+};
+
 module.exports = {
   isAttendanceExpired,
   isAttendanceActive,
   calculateAttendancePercentage,
   formatAttendeesCsv,
   getRemainingMinutes,
+  formatSessionSummary,
 };
