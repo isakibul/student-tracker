@@ -14,4 +14,12 @@ const sendError = (res, message = "Something went wrong", statusCode = 500, erro
   });
 };
 
-module.exports = { sendSuccess, sendError };
+const sendPaginated = (res, paginatedResult, message = "Success") => {
+  return res.status(200).json({
+    success: true,
+    message,
+    ...paginatedResult,
+  });
+};
+
+module.exports = { sendSuccess, sendError, sendPaginated };
