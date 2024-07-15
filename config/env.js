@@ -11,6 +11,8 @@ const env = {
   jwtRefreshExpiresIn: process.env.JWT_REFRESH_EXPIRES_IN || "7d",
   rateLimitWindowMs: Number(process.env.RATE_LIMIT_WINDOW_MS) || 15 * 60 * 1000,
   rateLimitMax: Number(process.env.RATE_LIMIT_MAX) || 100,
+  defaultPageSize: Number(process.env.DEFAULT_PAGE_SIZE) || 20,
+  appVersion: process.env.npm_package_version || "1.0.0",
 };
 
 module.exports = env;
