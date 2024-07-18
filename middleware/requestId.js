@@ -1,15 +1,22 @@
 const crypto = require("crypto");
 
-const requestIdMiddleware = (req, res, next) => {
-  const incoming = req.headers["x-request-id"];
-  const id =
-    typeof incoming === "string" && incoming.trim()
-      ? incoming.trim()
-      : crypto.randomUUID();
+const createRequestIdMiddleware = (headerName = "X-Request-Id") => {
+  const lowerHeader = headerName.toLowerCase();
 
-  req.requestId = id;
-  res.setHeader("X-Request-Id", id);
-  next();
+  return (req, res, next) => {
+    const incoming = req.headers[lowerHeader];
+    const id =
+      typeof incoming === "string" && incoming.trim()
+        ? incoming.trim()
+        : crypto.randomUUID();
+
+    req.requestId = id;
+    res.setHeader(headerName, id);
+    next();
+  };
 };
 
+const requestIdMiddleware = createRequestIdMiddleware();
+
 module.exports = requestIdMiddleware;
+module.exports.createRequestIdMiddleware = createRequestIdMiddleware;
