@@ -24,6 +24,7 @@ const errorHandler = (err, req, res, _next) => {
     message,
     path: req.originalUrl,
     requestId: req.requestId,
+    timestamp: new Date().toISOString(),
     ...(env.nodeEnv !== "production" && err.stack ? { stack: err.stack } : {}),
   });
 };
