@@ -12,6 +12,7 @@ const notFoundHandler = require("./middleware/notFound");
 const apiRateLimiter = require("./middleware/rateLimiter");
 const requestIdMiddleware = require("./middleware/requestId");
 const routes = require("./routes");
+const { formatDuration } = require("./utils/duration");
 
 const app = express();
 const PORT = env.port;
@@ -26,10 +27,13 @@ app.use(express.json({ limit: "1mb" }));
 app.get("/health", (_req, res) => {
   const dbStates = ["disconnected", "connected", "connecting", "disconnecting"];
   const mem = process.memoryUsage();
+  const uptimeSeconds = process.uptime();
   return res.status(200).json({
     status: "ok",
+    version: env.appVersion,
     environment: env.nodeEnv,
-    uptime: process.uptime(),
+    uptime: uptimeSeconds,
+    uptimeFormatted: formatDuration(uptimeSeconds),
     memoryMb: Math.round(mem.rss / 1024 / 1024),
     database: dbStates[mongoose.connection.readyState] || "unknown",
     timestamp: new Date().toISOString(),
