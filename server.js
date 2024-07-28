@@ -6,6 +6,7 @@ const env = require("./config/env");
 const connectDatabase = require("./db");
 const { disconnectDatabase } = require("./db");
 const authenticate = require("./middleware/authenticate");
+const requireJsonContentType = require("./middleware/contentType");
 const errorHandler = require("./middleware/errorHandler");
 const requestLogger = require("./middleware/logger");
 const notFoundHandler = require("./middleware/notFound");
@@ -23,6 +24,7 @@ app.use(requestIdMiddleware);
 app.use(requestLogger);
 app.use(apiRateLimiter);
 app.use(express.json({ limit: "1mb" }));
+app.use(requireJsonContentType);
 
 app.get("/health", (_req, res) => {
   const dbStates = ["disconnected", "connected", "connecting", "disconnecting"];
