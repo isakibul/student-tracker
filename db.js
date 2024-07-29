@@ -1,7 +1,9 @@
 const mongoose = require("mongoose");
 
-const connectDatabase = (connectionString) => {
-  return mongoose.connect(connectionString);
+const connectDatabase = async (connectionString) => {
+  const conn = await mongoose.connect(connectionString);
+  console.log(`MongoDB connected: ${conn.connection.host}`);
+  return conn;
 };
 
 const disconnectDatabase = () => {
