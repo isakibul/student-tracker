@@ -49,6 +49,8 @@ const userSchema = new Schema(
   }
 );
 
+userSchema.index({ accountStatus: 1 });
+
 const User = model("User", userSchema);
 
 module.exports = User;
