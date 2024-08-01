@@ -29,6 +29,8 @@ const adminAttendanceSchema = new Schema(
   { timestamps: true }
 );
 
+adminAttendanceSchema.index({ status: 1, createdAt: -1 });
+
 const AdminAttendance = model("AdminAttendance", adminAttendanceSchema);
 
 module.exports = AdminAttendance;
