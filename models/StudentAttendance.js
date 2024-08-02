@@ -17,6 +17,7 @@ const studentAttendanceSchema = new Schema(
 );
 
 studentAttendanceSchema.index({ user: 1, adminAttendance: 1 }, { unique: true });
+studentAttendanceSchema.index({ createdAt: -1 });
 
 const StudentAttendance = model("StudentAttendance", studentAttendanceSchema);
 
