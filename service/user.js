@@ -1,6 +1,6 @@
 const User = require("../models/User");
 const error = require("../utils/error");
-const { parsePagination } = require("../utils/pagination");
+const { parsePagination, calculateTotalPages } = require("../utils/pagination");
 
 const ALLOWED_SORT_FIELDS = new Set([
   "name",
@@ -68,7 +68,7 @@ const findUsers = async (options = {}) => {
     total,
     page: safePage,
     limit: safeLimit,
-    totalPages: Math.ceil(total / safeLimit),
+    totalPages: calculateTotalPages(total, safeLimit),
   };
 };
 
