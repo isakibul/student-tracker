@@ -1,7 +1,7 @@
 const AdminAttendance = require("../models/AdminAttendance");
 const { isAttendanceExpired } = require("../utils/attendance");
 const error = require("../utils/error");
-const { parsePagination } = require("../utils/pagination");
+const { parsePagination, calculateTotalPages } = require("../utils/pagination");
 
 const getRunningAttendance = async () => {
   const running = await AdminAttendance.findOne({ status: "RUNNING" });
@@ -56,7 +56,7 @@ const listAttendanceSessions = async (rawPage = 1, rawLimit = 20) => {
     total,
     page,
     limit,
-    totalPages: Math.ceil(total / limit),
+    totalPages: calculateTotalPages(total, limit),
   };
 };
 
