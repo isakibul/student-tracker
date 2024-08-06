@@ -2,7 +2,7 @@ const AdminAttendance = require("../models/AdminAttendance");
 const StudentAttendance = require("../models/StudentAttendance");
 const { isAttendanceExpired } = require("../utils/attendance");
 const error = require("../utils/error");
-const { parsePagination } = require("../utils/pagination");
+const { parsePagination, calculateTotalPages } = require("../utils/pagination");
 
 const markStudentAttendance = async (userId, adminAttendanceId) => {
   const session = await AdminAttendance.findById(adminAttendanceId);
@@ -55,7 +55,7 @@ const getMyAttendanceHistory = async (userId, rawPage = 1, rawLimit = 20) => {
     total,
     page,
     limit,
-    totalPages: Math.ceil(total / limit),
+    totalPages: calculateTotalPages(total, limit),
   };
 };
 
