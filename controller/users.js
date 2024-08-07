@@ -1,6 +1,7 @@
 const userService = require("../service/user");
 const authService = require("../service/auth");
 const error = require("../utils/error");
+const { sanitizeQueryString } = require("../utils/sanitize");
 
 const getUsers = async (req, res, next) => {
   try {
@@ -8,14 +9,14 @@ const getUsers = async (req, res, next) => {
       req.query;
 
     const result = await userService.findUsers({
-      search: typeof search === "string" ? search : undefined,
-      role: typeof role === "string" ? role : undefined,
-      accountStatus: typeof accountStatus === "string" ? accountStatus : undefined,
-      sortBy: typeof sortBy === "string" ? sortBy : undefined,
+      search: sanitizeQueryString(search),
+      role: sanitizeQueryString(role),
+      accountStatus: sanitizeQueryString(accountStatus),
+      sortBy: sanitizeQueryString(sortBy),
       sortOrder: sortOrder === "asc" ? "asc" : "desc",
       page: page ? Number(page) : undefined,
       limit: limit ? Number(limit) : undefined,
-      select: typeof select === "string" ? select : undefined,
+      select: sanitizeQueryString(select),
     });
 
     res.status(200).json(result);
