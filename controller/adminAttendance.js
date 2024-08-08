@@ -1,4 +1,5 @@
 const adminAttendanceService = require("../service/adminAttendance");
+const { formatSessionSummary } = require("../utils/attendance");
 const error = require("../utils/error");
 
 const enableAttendanceController = async (req, res, next) => {
@@ -34,7 +35,7 @@ const getAttendanceStatusController = async (_req, res, next) => {
     if (!running) {
       throw error("No running attendance session", 404);
     }
-    return res.status(200).json(running);
+    return res.status(200).json(formatSessionSummary(running));
   } catch (e) {
     next(e);
   }
