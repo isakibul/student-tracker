@@ -26,3 +26,7 @@ export const parseDateRange = (rawFrom?: unknown, rawTo?: unknown): DateRange =>
 
   return result;
 };
+
+export const formatIsoDate = (date: Date): string => {
+  return date.toISOString().split("T")[0];
+};
