@@ -5,3 +5,9 @@ export const slugify = (input: string): string => {
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
 };
+
+export const truncate = (input: string, maxLength: number): string => {
+  if (maxLength <= 0) return "";
+  if (input.length <= maxLength) return input;
+  return `${input.slice(0, maxLength).trimEnd()}...`;
+};
