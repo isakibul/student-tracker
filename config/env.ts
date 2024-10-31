@@ -5,6 +5,14 @@ const parsePositiveInt = (value: string | undefined, fallback: number): number =
   return Number.isInteger(num) && num > 0 ? num : fallback;
 };
 
+const parseBooleanEnv = (value: string | undefined, fallback: boolean): boolean => {
+  if (value === undefined) return fallback;
+  const normalized = value.trim().toLowerCase();
+  if (normalized === "true" || normalized === "1") return true;
+  if (normalized === "false" || normalized === "0") return false;
+  return fallback;
+};
+
 export interface EnvConfig {
   port: number;
   nodeEnv: string;
@@ -18,6 +26,7 @@ export interface EnvConfig {
   rateLimitMax: number;
   defaultPageSize: number;
   appVersion: string;
+  enableRequestLogging: boolean;
 }
 
 const env: EnvConfig = {
@@ -36,6 +45,7 @@ const env: EnvConfig = {
   rateLimitMax: parsePositiveInt(process.env.RATE_LIMIT_MAX, 100),
   defaultPageSize: parsePositiveInt(process.env.DEFAULT_PAGE_SIZE, 20),
   appVersion: process.env.npm_package_version || "1.0.0",
+  enableRequestLogging: parseBooleanEnv(process.env.ENABLE_REQUEST_LOGGING, true),
 };
 
 export default env;
