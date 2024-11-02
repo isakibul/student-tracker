@@ -11,6 +11,7 @@ import requestLogger from "./middleware/logger";
 import notFoundHandler from "./middleware/notFound";
 import apiRateLimiter from "./middleware/rateLimiter";
 import requestIdMiddleware from "./middleware/requestId";
+import createTimeoutMiddleware from "./middleware/timeout";
 import routes from "./routes";
 import { formatDuration } from "./utils/duration";
 
@@ -20,6 +21,7 @@ const PORT = env.port;
 app.use(helmet());
 app.use(cors({ origin: env.corsOrigin }));
 app.use(requestIdMiddleware);
+app.use(createTimeoutMiddleware());
 app.use(requestLogger);
 app.use(apiRateLimiter);
 app.use(express.json({ limit: "1mb" }));
