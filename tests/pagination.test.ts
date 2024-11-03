@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parsePagination } from "../utils/pagination";
-import { parseDateRange } from "../utils/dateRange";
+import { formatIsoDate, parseDateRange } from "../utils/dateRange";
 
 describe("parsePagination", () => {
   it("falls back to defaults for invalid inputs", () => {
@@ -26,4 +26,9 @@ describe("parseDateRange", () => {
   it("ignores invalid date strings", () => {
     expect(parseDateRange("not-a-date", "")).toEqual({});
   });
+
+  it("formats Date as YYYY-MM-DD", () => {
+    expect(formatIsoDate(new Date("2024-11-03T12:00:00Z"))).toBe("2024-11-03");
+  });
 });
+
