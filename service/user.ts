@@ -1,6 +1,7 @@
 import { FilterQuery } from "mongoose";
 import User, { AccountStatus, IUser } from "../models/User";
 import error from "../utils/error";
+import { uniqueArray } from "../utils/array";
 import { calculateTotalPages, parsePagination } from "../utils/pagination";
 import { escapeRegex } from "../utils/sanitize";
 
@@ -129,7 +130,7 @@ export const createNewUser = ({
     name,
     email,
     password,
-    roles: roles ? roles : ["STUDENT"],
+    roles: roles ? uniqueArray(roles) : ["STUDENT"],
     accountStatus: accountStatus ? accountStatus : "PENDING",
   });
   return user.save();
