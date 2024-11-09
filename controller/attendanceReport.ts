@@ -1,6 +1,6 @@
 import { NextFunction, Request, Response } from "express";
 import * as attendanceReportService from "../service/attendanceReport";
-import { parseDateRange } from "../utils/dateRange";
+import { formatIsoDate, parseDateRange } from "../utils/dateRange";
 
 export const getSessionReportController = async (
   req: Request,
@@ -29,7 +29,7 @@ export const exportSessionCsvController = async (
     res.setHeader("Content-Type", "text/csv; charset=utf-8");
     res.setHeader(
       "Content-Disposition",
-      `attachment; filename="attendance-${id}.csv"`
+      `attachment; filename="attendance-${id}-${formatIsoDate(new Date())}.csv"`
     );
     return res.status(200).send(csv);
   } catch (e) {
@@ -60,3 +60,4 @@ export const getMyAttendanceSummaryController = async (
     next(e);
   }
 };
+
