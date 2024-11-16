@@ -1,6 +1,7 @@
 import { NextFunction, Request, Response } from "express";
 import * as adminAttendanceService from "../service/adminAttendance";
 import * as studentAttendanceService from "../service/studentAttendance";
+import { formatSessionSummary } from "../utils/attendance";
 import error from "../utils/error";
 
 export const submitAttendanceController = async (
@@ -38,7 +39,7 @@ export const getStudentAttendanceStatusController = async (
     if (!running) {
       throw error("No running attendance session", 404);
     }
-    return res.status(200).json(running);
+    return res.status(200).json(formatSessionSummary(running));
   } catch (e) {
     next(e);
   }
@@ -66,3 +67,4 @@ export const getMyAttendanceHistoryController = async (
     next(e);
   }
 };
+
