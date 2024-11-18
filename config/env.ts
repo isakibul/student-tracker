@@ -1,11 +1,26 @@
-require("dotenv").config();
+import "dotenv/config";
 
-const parsePositiveInt = (value, fallback) => {
+const parsePositiveInt = (value: string | undefined, fallback: number): number => {
   const num = Number(value);
   return Number.isInteger(num) && num > 0 ? num : fallback;
 };
 
-const env = {
+export interface EnvConfig {
+  port: number;
+  nodeEnv: string;
+  corsOrigin: string;
+  mongodbUri: string;
+  jwtSecret: string;
+  jwtExpiresIn: string;
+  jwtRefreshSecret: string;
+  jwtRefreshExpiresIn: string;
+  rateLimitWindowMs: number;
+  rateLimitMax: number;
+  defaultPageSize: number;
+  appVersion: string;
+}
+
+const env: EnvConfig = {
   port: parsePositiveInt(process.env.PORT, 4000),
   nodeEnv: process.env.NODE_ENV || "development",
   corsOrigin: process.env.CORS_ORIGIN || "*",
@@ -23,4 +38,4 @@ const env = {
   appVersion: process.env.npm_package_version || "1.0.0",
 };
 
-module.exports = env;
+export default env;
