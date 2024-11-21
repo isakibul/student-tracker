@@ -1,9 +1,14 @@
-const isValidDate = (value) => {
+export interface DateRange {
+  from?: Date;
+  to?: Date;
+}
+
+export const isValidDate = (value: unknown): value is Date => {
   return value instanceof Date && !Number.isNaN(value.getTime());
 };
 
-const parseDateRange = (rawFrom, rawTo) => {
-  const result = {};
+export const parseDateRange = (rawFrom?: unknown, rawTo?: unknown): DateRange => {
+  const result: DateRange = {};
 
   if (typeof rawFrom === "string" && rawFrom.trim()) {
     const parsed = new Date(rawFrom);
@@ -21,5 +26,3 @@ const parseDateRange = (rawFrom, rawTo) => {
 
   return result;
 };
-
-module.exports = { isValidDate, parseDateRange };
