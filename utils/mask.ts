@@ -1,4 +1,4 @@
-const maskEmail = (email) => {
+export const maskEmail = (email: unknown): string => {
   if (typeof email !== "string" || !email.includes("@")) {
     return "***";
   }
@@ -6,5 +6,3 @@ const maskEmail = (email) => {
   const visible = local.slice(0, Math.min(2, local.length));
   return `${visible}***@${domain}`;
 };
-
-module.exports = { maskEmail };
