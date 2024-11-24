@@ -4,6 +4,10 @@ export interface PaginationParams {
   skip: number;
 }
 
+export const clampNumber = (value: number, min: number, max: number): number => {
+  return Math.min(max, Math.max(min, value));
+};
+
 export const parsePagination = (
   rawPage?: unknown,
   rawLimit?: unknown,
@@ -17,7 +21,7 @@ export const parsePagination = (
     Number.isFinite(parsedPage) && parsedPage >= 1 ? Math.floor(parsedPage) : 1;
   const limit =
     Number.isFinite(parsedLimit) && parsedLimit >= 1
-      ? Math.min(maxLimit, Math.floor(parsedLimit))
+      ? clampNumber(Math.floor(parsedLimit), 1, maxLimit)
       : defaultLimit;
 
   return {
