@@ -1,9 +1,17 @@
-const checkPasswordStrength = (password) => {
+export interface PasswordStrengthResult {
+  valid: boolean;
+  score: number;
+  feedback: string[];
+}
+
+export const checkPasswordStrength = (
+  password: unknown
+): PasswordStrengthResult => {
   if (typeof password !== "string") {
     return { valid: false, score: 0, feedback: ["Password must be a string"] };
   }
 
-  const feedback = [];
+  const feedback: string[] = [];
   let score = 0;
 
   if (password.length >= 8) {
@@ -36,5 +44,3 @@ const checkPasswordStrength = (password) => {
     feedback,
   };
 };
-
-module.exports = { checkPasswordStrength };
