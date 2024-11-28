@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { parsePagination } from "../utils/pagination";
+import {
+  calculateTotalPages,
+  clampNumber,
+  parsePagination,
+} from "../utils/pagination";
 import { formatIsoDate, parseDateRange } from "../utils/dateRange";
 
 describe("parsePagination", () => {
@@ -13,6 +17,13 @@ describe("parsePagination", () => {
       limit: 100,
       skip: 200,
     });
+  });
+
+  it("clamps numbers and calculates total pages", () => {
+    expect(clampNumber(150, 1, 100)).toBe(100);
+    expect(clampNumber(-2, 1, 100)).toBe(1);
+    expect(calculateTotalPages(45, 20)).toBe(3);
+    expect(calculateTotalPages(10, 0)).toBe(0);
   });
 });
 
