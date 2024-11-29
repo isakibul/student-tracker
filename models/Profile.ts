@@ -1,6 +1,18 @@
-const { model, Schema } = require("mongoose");
+import { Document, model, Schema, Types } from "mongoose";
 
-const profileSchema = new Schema(
+export interface IProfile extends Document {
+  firstName?: string;
+  lastName?: string;
+  phone?: string;
+  avatar?: string;
+  bio?: string;
+  department?: string;
+  user: Types.ObjectId;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+const profileSchema = new Schema<IProfile>(
   {
     firstName: {
       type: String,
@@ -38,6 +50,6 @@ const profileSchema = new Schema(
   { timestamps: true }
 );
 
-const Profile = model("Profile", profileSchema);
+const Profile = model<IProfile>("Profile", profileSchema);
 
-module.exports = Profile;
+export default Profile;
