@@ -1,6 +1,17 @@
-const { model, Schema } = require("mongoose");
+import { Document, model, Schema } from "mongoose";
 
-const adminAttendanceSchema = new Schema(
+export type AttendanceStatus = "RUNNING" | "COMPLETED";
+
+export interface IAdminAttendance extends Document {
+  timeLimit: number;
+  status: AttendanceStatus;
+  title?: string;
+  notes?: string;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+const adminAttendanceSchema = new Schema<IAdminAttendance>(
   {
     timeLimit: {
       type: Number,
@@ -31,6 +42,9 @@ const adminAttendanceSchema = new Schema(
 
 adminAttendanceSchema.index({ status: 1, createdAt: -1 });
 
-const AdminAttendance = model("AdminAttendance", adminAttendanceSchema);
+const AdminAttendance = model<IAdminAttendance>(
+  "AdminAttendance",
+  adminAttendanceSchema
+);
 
-module.exports = AdminAttendance;
+export default AdminAttendance;
