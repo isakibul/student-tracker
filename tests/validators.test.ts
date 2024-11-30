@@ -57,3 +57,4 @@ describe("request validators", () => {
     expect(enableAttendanceSchema.safeParse({ timeLimit: 0 }).success).toBe(false);
   });
 });
+

@@ -23,3 +23,4 @@ export const upsertProfile = (
     { new: true, upsert: true, runValidators: true }
   ).populate("user", "-password");
 };
+

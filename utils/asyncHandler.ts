@@ -13,3 +13,4 @@ const asyncHandler = (fn: AsyncRequestHandler): RequestHandler => {
 };
 
 export default asyncHandler;
+

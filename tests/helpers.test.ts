@@ -44,3 +44,4 @@ describe("requestIdMiddleware", () => {
     expect(next).toHaveBeenCalledTimes(1);
   });
 });
+

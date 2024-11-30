@@ -30,3 +30,4 @@ router.get(
 router.get("/", adminAttendanceController.listAttendanceSessionsController);
 
 export default router;
+

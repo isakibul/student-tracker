@@ -42,3 +42,4 @@ router.get("/", userController.getUsers);
 router.post("/", validate(createUserSchema), userController.postUser);
 
 export default router;
+

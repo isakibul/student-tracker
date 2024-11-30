@@ -27,3 +27,4 @@ const validate = (schema: ZodType, target: RequestPart = "body") => {
 };
 
 export default validate;
+

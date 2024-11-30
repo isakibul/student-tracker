@@ -10,3 +10,4 @@ export const enableAttendanceSchema = z.object({
   title: z.string().trim().max(120).optional(),
   notes: z.string().trim().max(500).optional(),
 });
+

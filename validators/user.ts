@@ -26,3 +26,4 @@ export const patchUserSchema = z.object({
 export const updateUserStatusSchema = z.object({
   accountStatus: accountStatusEnum,
 });
+
