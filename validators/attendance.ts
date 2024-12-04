@@ -1,6 +1,6 @@
-const { z } = require("zod");
+import { z } from "zod";
 
-const enableAttendanceSchema = z.object({
+export const enableAttendanceSchema = z.object({
   timeLimit: z
     .number()
     .int("Time limit must be a whole number of minutes")
@@ -10,5 +10,3 @@ const enableAttendanceSchema = z.object({
   title: z.string().trim().max(120).optional(),
   notes: z.string().trim().max(500).optional(),
 });
-
-module.exports = { enableAttendanceSchema };
