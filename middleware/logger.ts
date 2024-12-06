@@ -1,14 +1,20 @@
-const requestLogger = (req, res, next) => {
-  const start = Date.now();
-  const originalEnd = res.end;
+import { NextFunction, Request, Response } from "express";
 
-  res.end = function (...args) {
+const requestLogger = (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): void => {
+  const start = Date.now();
+  const originalEnd = res.end.bind(res);
+
+  res.end = ((...args: Parameters<Response["end"]>) => {
     const duration = Date.now() - start;
     if (!res.headersSent) {
       res.setHeader("X-Response-Time", `${duration}ms`);
     }
-    return originalEnd.apply(this, args);
-  };
+    return originalEnd(...args);
+  }) as Response["end"];
 
   res.on("finish", () => {
     const duration = Date.now() - start;
@@ -21,4 +27,4 @@ const requestLogger = (req, res, next) => {
   next();
 };
 
-module.exports = requestLogger;
+export default requestLogger;
