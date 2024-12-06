@@ -1,5 +1,5 @@
-const rateLimit = require("express-rate-limit");
-const env = require("../config/env");
+import rateLimit from "express-rate-limit";
+import env from "../config/env";
 
 const apiRateLimiter = rateLimit({
   windowMs: env.rateLimitWindowMs,
@@ -11,7 +11,7 @@ const apiRateLimiter = rateLimit({
   },
 });
 
-const authRateLimiter = rateLimit({
+export const authRateLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 20,
   standardHeaders: true,
@@ -21,5 +21,4 @@ const authRateLimiter = rateLimit({
   },
 });
 
-module.exports = apiRateLimiter;
-module.exports.authRateLimiter = authRateLimiter;
+export default apiRateLimiter;
