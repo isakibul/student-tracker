@@ -1,6 +1,12 @@
+import { NextFunction, Request, Response } from "express";
+
 const MUTATING_METHODS = new Set(["POST", "PUT", "PATCH"]);
 
-const requireJsonContentType = (req, res, next) => {
+const requireJsonContentType = (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Response | void => {
   if (!MUTATING_METHODS.has(req.method)) {
     return next();
   }
@@ -20,4 +26,4 @@ const requireJsonContentType = (req, res, next) => {
   next();
 };
 
-module.exports = requireJsonContentType;
+export default requireJsonContentType;
