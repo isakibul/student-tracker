@@ -5,3 +5,7 @@ export const sanitizeQueryString = (value: unknown): string | undefined => {
   const trimmed = value.trim();
   return trimmed.length > 0 ? trimmed : undefined;
 };
+
+export const normalizeEmail = (email: string): string => {
+  return email.trim().toLowerCase();
+};
