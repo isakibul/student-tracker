@@ -1,8 +1,25 @@
-const jwt = require("jsonwebtoken");
-const env = require("../config/env");
-const User = require("../models/User");
+import { NextFunction, Request, Response } from "express";
+import jwt, { JwtPayload } from "jsonwebtoken";
+import env from "../config/env";
+import User, { IUser } from "../models/User";
 
-const authenticate = async (req, res, next) => {
+declare global {
+  namespace Express {
+    interface Request {
+      user?: IUser;
+    }
+  }
+}
+
+interface DecodedToken extends JwtPayload {
+  _id: string;
+}
+
+const authenticate = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<Response | void> => {
   try {
     const authHeader = req.headers.authorization;
 
@@ -13,8 +30,9 @@ const authenticate = async (req, res, next) => {
     if (!/^Bearer\s+/i.test(authHeader)) {
       return res.status(401).json({ message: "Malformed authorization header" });
     }
+
     const token = authHeader.split(" ")[1];
-    const decoded = jwt.verify(token, env.jwtSecret);
+    const decoded = jwt.verify(token, env.jwtSecret) as DecodedToken;
 
     const user = await User.findById(decoded._id);
 
@@ -33,4 +51,4 @@ const authenticate = async (req, res, next) => {
   }
 };
 
-module.exports = authenticate;
+export default authenticate;
