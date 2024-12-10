@@ -1,7 +1,9 @@
-const authorize = (...allowedRoles) => {
+import { NextFunction, Request, Response } from "express";
+
+const authorize = (...allowedRoles: string[]) => {
   const normalizedAllowed = allowedRoles.map((r) => r.toUpperCase());
 
-  return (req, res, next) => {
+  return (req: Request, res: Response, next: NextFunction): Response | void => {
     const user = req.user;
 
     if (!user) {
@@ -21,4 +23,4 @@ const authorize = (...allowedRoles) => {
   };
 };
 
-module.exports = authorize;
+export default authorize;
