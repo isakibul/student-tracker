@@ -3,6 +3,7 @@ import jwt, { SignOptions } from "jsonwebtoken";
 import env from "../config/env";
 import { findUserByProperty, createNewUser, CreateUserInput } from "./user";
 import error from "../utils/error";
+import { normalizeEmail } from "../utils/sanitize";
 
 export interface LoginInput {
   email: string;
@@ -21,20 +22,27 @@ export const registerService = async ({
   roles,
   accountStatus,
 }: CreateUserInput) => {
-  const user = await findUserByProperty("email", email);
+  const normalizedEmail = normalizeEmail(email);
+  const user = await findUserByProperty("email", normalizedEmail);
 
   if (user) throw error("User already exists!", 400);
 
   const salt = await bcrypt.genSalt(10);
   const hash = await bcrypt.hash(password, salt);
-  return createNewUser({ name, email, password: hash, roles, accountStatus });
+  return createNewUser({
+    name,
+    email: normalizedEmail,
+    password: hash,
+    roles,
+    accountStatus,
+  });
 };
 
 export const loginService = async ({
   email,
   password,
 }: LoginInput): Promise<AuthTokens> => {
-  const user = await findUserByProperty("email", email);
+  const user = await findUserByProperty("email", normalizeEmail(email));
 
   if (!user) throw error("Invalid credential!", 400);
 
@@ -119,3 +127,4 @@ export const changePasswordService = async (
   user.password = await bcrypt.hash(newPassword, salt);
   await user.save();
 };
+
