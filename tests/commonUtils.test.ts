@@ -1,15 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { sanitizeQueryString } from "../utils/sanitize";
+import { normalizeEmail, sanitizeQueryString } from "../utils/sanitize";
 import { safeJsonParse } from "../utils/json";
 import { maskEmail } from "../utils/mask";
 import { formatDuration } from "../utils/duration";
 import { pickFields } from "../utils/pick";
 
 describe("common utilities", () => {
-  it("sanitizes query strings", () => {
+  it("sanitizes query strings and normalizes emails", () => {
     expect(sanitizeQueryString("  hello  ")).toBe("hello");
     expect(sanitizeQueryString("   ")).toBeUndefined();
     expect(sanitizeQueryString(123)).toBeUndefined();
+    expect(normalizeEmail("  User@Example.COM ")).toBe("user@example.com");
   });
 
   it("parses JSON safely with fallback", () => {
