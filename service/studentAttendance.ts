@@ -1,10 +1,15 @@
-const AdminAttendance = require("../models/AdminAttendance");
-const StudentAttendance = require("../models/StudentAttendance");
-const { isAttendanceExpired } = require("../utils/attendance");
-const error = require("../utils/error");
-const { parsePagination, calculateTotalPages } = require("../utils/pagination");
+import AdminAttendance from "../models/AdminAttendance";
+import StudentAttendance, {
+  IStudentAttendance,
+} from "../models/StudentAttendance";
+import { isAttendanceExpired } from "../utils/attendance";
+import error from "../utils/error";
+import { calculateTotalPages, parsePagination } from "../utils/pagination";
 
-const markStudentAttendance = async (userId, adminAttendanceId) => {
+export const markStudentAttendance = async (
+  userId: string,
+  adminAttendanceId: string
+): Promise<IStudentAttendance> => {
   const session = await AdminAttendance.findById(adminAttendanceId);
   if (!session) {
     throw error("Attendance session not found", 404);
@@ -37,7 +42,11 @@ const markStudentAttendance = async (userId, adminAttendanceId) => {
   return record.save();
 };
 
-const getMyAttendanceHistory = async (userId, rawPage = 1, rawLimit = 20) => {
+export const getMyAttendanceHistory = async (
+  userId: string,
+  rawPage = 1,
+  rawLimit = 20
+) => {
   const { page, limit, skip } = parsePagination(rawPage, rawLimit);
 
   const [items, total] = await Promise.all([
@@ -57,9 +66,4 @@ const getMyAttendanceHistory = async (userId, rawPage = 1, rawLimit = 20) => {
     limit,
     totalPages: calculateTotalPages(total, limit),
   };
-};
-
-module.exports = {
-  markStudentAttendance,
-  getMyAttendanceHistory,
 };
