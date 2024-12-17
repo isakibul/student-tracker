@@ -9,3 +9,7 @@ export const sanitizeQueryString = (value: unknown): string | undefined => {
 export const normalizeEmail = (email: string): string => {
   return email.trim().toLowerCase();
 };
+
+export const escapeRegex = (input: string): string => {
+  return input.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+};
