@@ -1,11 +1,16 @@
-const {
+import { NextFunction, Request, Response } from "express";
+import {
   registerService,
   loginService,
   refreshTokenService,
   changePasswordService,
-} = require("../service/auth");
+} from "../service/auth";
 
-const registerController = async (req, res, next) => {
+export const registerController = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<Response | void> => {
   const { name, email, password } = req.body;
 
   if (!name || !email || !password) {
@@ -20,7 +25,11 @@ const registerController = async (req, res, next) => {
   }
 };
 
-const loginController = async (req, res, next) => {
+export const loginController = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<Response | void> => {
   const { email, password } = req.body;
 
   try {
@@ -33,11 +42,18 @@ const loginController = async (req, res, next) => {
   }
 };
 
-const getCurrentUserController = (req, res) => {
+export const getCurrentUserController = (
+  req: Request,
+  res: Response
+): Response => {
   return res.status(200).json({ user: req.user });
 };
 
-const refreshTokenController = async (req, res, next) => {
+export const refreshTokenController = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<Response | void> => {
   const { refreshToken } = req.body;
 
   try {
@@ -48,7 +64,11 @@ const refreshTokenController = async (req, res, next) => {
   }
 };
 
-const changePasswordController = async (req, res, next) => {
+export const changePasswordController = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<Response | void> => {
   const { currentPassword, newPassword } = req.body;
 
   if (!req.user) {
@@ -65,12 +85,4 @@ const changePasswordController = async (req, res, next) => {
   } catch (e) {
     next(e);
   }
-};
-
-module.exports = {
-  registerController,
-  loginController,
-  getCurrentUserController,
-  refreshTokenController,
-  changePasswordController,
 };
