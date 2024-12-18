@@ -1,9 +1,15 @@
-const userService = require("../service/user");
-const authService = require("../service/auth");
-const error = require("../utils/error");
-const { sanitizeQueryString } = require("../utils/sanitize");
+import { NextFunction, Request, Response } from "express";
+import { AccountStatus } from "../models/User";
+import * as userService from "../service/user";
+import * as authService from "../service/auth";
+import error from "../utils/error";
+import { sanitizeQueryString } from "../utils/sanitize";
 
-const getUsers = async (req, res, next) => {
+export const getUsers = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
   try {
     const { search, role, accountStatus, sortBy, sortOrder, page, limit, select } =
       req.query;
@@ -11,7 +17,9 @@ const getUsers = async (req, res, next) => {
     const result = await userService.findUsers({
       search: sanitizeQueryString(search),
       role: sanitizeQueryString(role),
-      accountStatus: sanitizeQueryString(accountStatus),
+      accountStatus: sanitizeQueryString(accountStatus) as
+        | AccountStatus
+        | undefined,
       sortBy: sanitizeQueryString(sortBy),
       sortOrder: sortOrder === "asc" ? "asc" : "desc",
       page: page ? Number(page) : undefined,
@@ -25,8 +33,12 @@ const getUsers = async (req, res, next) => {
   }
 };
 
-const getUserById = async (req, res, next) => {
-  const { userId } = req.params;
+export const getUserById = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<Response | void> => {
+  const { userId } = req.params as { userId: string };
   try {
     const user = await userService.findUserByProperty("_id", userId);
     if (!user) {
@@ -38,7 +50,11 @@ const getUserById = async (req, res, next) => {
   }
 };
 
-const postUser = async (req, res, next) => {
+export const postUser = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
   const { name, email, password, roles, accountStatus } = req.body;
   try {
     const user = await authService.registerService({
@@ -54,8 +70,12 @@ const postUser = async (req, res, next) => {
   }
 };
 
-const putUserById = async (req, res, next) => {
-  const { userId } = req.params;
+export const putUserById = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<Response | void> => {
+  const { userId } = req.params as { userId: string };
   const { name, email, roles, accountStatus } = req.body;
 
   try {
@@ -76,8 +96,12 @@ const putUserById = async (req, res, next) => {
   }
 };
 
-const patchUserById = async (req, res, next) => {
-  const { userId } = req.params;
+export const patchUserById = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<Response | void> => {
+  const { userId } = req.params as { userId: string };
   const { name, roles, accountStatus } = req.body;
 
   try {
@@ -98,9 +122,13 @@ const patchUserById = async (req, res, next) => {
   }
 };
 
-const patchUserStatus = async (req, res, next) => {
-  const { userId } = req.params;
-  const { accountStatus } = req.body;
+export const patchUserStatus = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<Response | void> => {
+  const { userId } = req.params as { userId: string };
+  const { accountStatus } = req.body as { accountStatus: AccountStatus };
 
   try {
     const user = await userService.updateUserStatus(userId, accountStatus);
@@ -113,8 +141,12 @@ const patchUserStatus = async (req, res, next) => {
   }
 };
 
-const deleteUserById = async (req, res, next) => {
-  const { userId } = req.params;
+export const deleteUserById = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<Response | void> => {
+  const { userId } = req.params as { userId: string };
 
   try {
     const user = await userService.findUserByProperty("_id", userId);
@@ -128,14 +160,4 @@ const deleteUserById = async (req, res, next) => {
   } catch (e) {
     next(e);
   }
-};
-
-module.exports = {
-  getUsers,
-  getUserById,
-  postUser,
-  putUserById,
-  patchUserById,
-  patchUserStatus,
-  deleteUserById,
 };
