@@ -1,7 +1,12 @@
-const { findProfileByUserId, upsertProfile } = require("../service/profile");
-const error = require("../utils/error");
+import { NextFunction, Request, Response } from "express";
+import { findProfileByUserId, upsertProfile } from "../service/profile";
+import error from "../utils/error";
 
-const getMyProfile = async (req, res, next) => {
+export const getMyProfile = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<Response | void> => {
   if (!req.user) {
     return res.status(401).json({ message: "Unauthorized!" });
   }
@@ -17,7 +22,11 @@ const getMyProfile = async (req, res, next) => {
   }
 };
 
-const updateMyProfile = async (req, res, next) => {
+export const updateMyProfile = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<Response | void> => {
   if (!req.user) {
     return res.status(401).json({ message: "Unauthorized!" });
   }
@@ -30,8 +39,12 @@ const updateMyProfile = async (req, res, next) => {
   }
 };
 
-const getProfileByUserId = async (req, res, next) => {
-  const { userId } = req.params;
+export const getProfileByUserId = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<Response | void> => {
+  const { userId } = req.params as { userId: string };
 
   try {
     const profile = await findProfileByUserId(userId);
@@ -42,10 +55,4 @@ const getProfileByUserId = async (req, res, next) => {
   } catch (e) {
     next(e);
   }
-};
-
-module.exports = {
-  getMyProfile,
-  updateMyProfile,
-  getProfileByUserId,
 };
