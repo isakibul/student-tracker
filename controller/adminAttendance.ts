@@ -1,10 +1,19 @@
-const adminAttendanceService = require("../service/adminAttendance");
-const { formatSessionSummary } = require("../utils/attendance");
-const error = require("../utils/error");
+import { NextFunction, Request, Response } from "express";
+import * as adminAttendanceService from "../service/adminAttendance";
+import { formatSessionSummary } from "../utils/attendance";
+import error from "../utils/error";
 
-const enableAttendanceController = async (req, res, next) => {
+export const enableAttendanceController = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<Response | void> => {
   try {
-    const { timeLimit, title, notes } = req.body;
+    const { timeLimit, title, notes } = req.body as {
+      timeLimit?: number;
+      title?: string;
+      notes?: string;
+    };
     const session = await adminAttendanceService.enableAttendance({
       timeLimit,
       title,
@@ -18,7 +27,11 @@ const enableAttendanceController = async (req, res, next) => {
   }
 };
 
-const disableAttendanceController = async (_req, res, next) => {
+export const disableAttendanceController = async (
+  _req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<Response | void> => {
   try {
     const session = await adminAttendanceService.disableAttendance();
     return res
@@ -29,7 +42,11 @@ const disableAttendanceController = async (_req, res, next) => {
   }
 };
 
-const getAttendanceStatusController = async (_req, res, next) => {
+export const getAttendanceStatusController = async (
+  _req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<Response | void> => {
   try {
     const running = await adminAttendanceService.getRunningAttendance();
     if (!running) {
@@ -41,7 +58,11 @@ const getAttendanceStatusController = async (_req, res, next) => {
   }
 };
 
-const listAttendanceSessionsController = async (req, res, next) => {
+export const listAttendanceSessionsController = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<Response | void> => {
   try {
     const page = req.query.page ? Number(req.query.page) : 1;
     const limit = req.query.limit ? Number(req.query.limit) : 20;
@@ -53,11 +74,4 @@ const listAttendanceSessionsController = async (req, res, next) => {
   } catch (e) {
     next(e);
   }
-};
-
-module.exports = {
-  enableAttendanceController,
-  disableAttendanceController,
-  getAttendanceStatusController,
-  listAttendanceSessionsController,
 };
