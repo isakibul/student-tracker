@@ -1,4 +1,5 @@
 import { NextFunction, Request, Response } from "express";
+import env from "../config/env";
 
 const requestLogger = (
   req: Request,
@@ -17,6 +18,9 @@ const requestLogger = (
   }) as Response["end"];
 
   res.on("finish", () => {
+    if (!env.enableRequestLogging) {
+      return;
+    }
     const duration = Date.now() - start;
     const reqId = req.requestId ? ` [${req.requestId}]` : "";
     console.log(
