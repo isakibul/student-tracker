@@ -1,8 +1,13 @@
-const attendanceReportService = require("../service/attendanceReport");
-const { parseDateRange } = require("../utils/dateRange");
+import { NextFunction, Request, Response } from "express";
+import * as attendanceReportService from "../service/attendanceReport";
+import { parseDateRange } from "../utils/dateRange";
 
-const getSessionReportController = async (req, res, next) => {
-  const { id } = req.params;
+export const getSessionReportController = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<Response | void> => {
+  const { id } = req.params as { id: string };
 
   try {
     const report = await attendanceReportService.getSessionReport(id);
@@ -12,8 +17,12 @@ const getSessionReportController = async (req, res, next) => {
   }
 };
 
-const exportSessionCsvController = async (req, res, next) => {
-  const { id } = req.params;
+export const exportSessionCsvController = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<Response | void> => {
+  const { id } = req.params as { id: string };
 
   try {
     const csv = await attendanceReportService.exportSessionCsv(id);
@@ -28,7 +37,11 @@ const exportSessionCsvController = async (req, res, next) => {
   }
 };
 
-const getMyAttendanceSummaryController = async (req, res, next) => {
+export const getMyAttendanceSummaryController = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<Response | void> => {
   if (!req.user) {
     return res.status(401).json({ message: "Unauthorized!" });
   }
@@ -46,10 +59,4 @@ const getMyAttendanceSummaryController = async (req, res, next) => {
   } catch (e) {
     next(e);
   }
-};
-
-module.exports = {
-  getSessionReportController,
-  exportSessionCsvController,
-  getMyAttendanceSummaryController,
 };
