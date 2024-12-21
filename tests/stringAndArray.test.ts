@@ -5,7 +5,7 @@ import {
   slugify,
   truncate,
 } from "../utils/string";
-import { uniqueArray } from "../utils/array";
+import { chunkArray, uniqueArray } from "../utils/array";
 
 describe("string utilities", () => {
   it("slugifies text cleanly", () => {
@@ -34,5 +34,10 @@ describe("array utilities", () => {
       "STUDENT",
       "ADMIN",
     ]);
+  });
+
+  it("splits arrays into fixed-size chunks", () => {
+    expect(chunkArray([1, 2, 3, 4, 5], 2)).toEqual([[1, 2], [3, 4], [5]]);
+    expect(chunkArray([1, 2], 0)).toEqual([]);
   });
 });
