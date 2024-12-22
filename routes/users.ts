@@ -1,14 +1,14 @@
-const { Router } = require("express");
-const userController = require("../controller/users");
-const authorize = require("../middleware/authorize");
-const validate = require("../middleware/validate");
-const validateObjectId = require("../middleware/validateObjectId");
-const {
+import { Router } from "express";
+import * as userController from "../controller/users";
+import authorize from "../middleware/authorize";
+import validate from "../middleware/validate";
+import validateObjectId from "../middleware/validateObjectId";
+import {
   createUserSchema,
   updateUserSchema,
   patchUserSchema,
   updateUserStatusSchema,
-} = require("../validators/user");
+} from "../validators/user";
 
 const router = Router();
 
@@ -41,4 +41,4 @@ router.delete(
 router.get("/", userController.getUsers);
 router.post("/", validate(createUserSchema), userController.postUser);
 
-module.exports = router;
+export default router;
