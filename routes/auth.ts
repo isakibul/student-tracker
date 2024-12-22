@@ -1,20 +1,20 @@
-const { Router } = require("express");
-const {
+import { Router } from "express";
+import {
   registerController,
   loginController,
   getCurrentUserController,
   refreshTokenController,
   changePasswordController,
-} = require("../controller/auth");
-const authenticate = require("../middleware/authenticate");
-const { authRateLimiter } = require("../middleware/rateLimiter");
-const validate = require("../middleware/validate");
-const {
+} from "../controller/auth";
+import authenticate from "../middleware/authenticate";
+import { authRateLimiter } from "../middleware/rateLimiter";
+import validate from "../middleware/validate";
+import {
   registerSchema,
   loginSchema,
   refreshTokenSchema,
   changePasswordSchema,
-} = require("../validators/auth");
+} from "../validators/auth";
 
 const router = Router();
 
@@ -34,4 +34,4 @@ router.patch(
   changePasswordController
 );
 
-module.exports = router;
+export default router;
