@@ -2,6 +2,7 @@ import { FilterQuery } from "mongoose";
 import User, { AccountStatus, IUser } from "../models/User";
 import error from "../utils/error";
 import { calculateTotalPages, parsePagination } from "../utils/pagination";
+import { escapeRegex } from "../utils/sanitize";
 
 export interface CreateUserInput {
   name: string;
@@ -63,9 +64,10 @@ export const findUsers = async (
   const filter: FilterQuery<IUser> = {};
 
   if (search) {
+    const safeSearch = escapeRegex(search);
     filter.$or = [
-      { name: { $regex: search, $options: "i" } },
-      { email: { $regex: search, $options: "i" } },
+      { name: { $regex: safeSearch, $options: "i" } },
+      { email: { $regex: safeSearch, $options: "i" } },
     ];
   }
 
