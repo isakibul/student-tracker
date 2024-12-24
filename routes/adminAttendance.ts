@@ -1,10 +1,10 @@
-const { Router } = require("express");
-const adminAttendanceController = require("../controller/adminAttendance");
-const attendanceReportController = require("../controller/attendanceReport");
-const authorize = require("../middleware/authorize");
-const validate = require("../middleware/validate");
-const validateObjectId = require("../middleware/validateObjectId");
-const { enableAttendanceSchema } = require("../validators/attendance");
+import { Router } from "express";
+import * as adminAttendanceController from "../controller/adminAttendance";
+import * as attendanceReportController from "../controller/attendanceReport";
+import authorize from "../middleware/authorize";
+import validate from "../middleware/validate";
+import validateObjectId from "../middleware/validateObjectId";
+import { enableAttendanceSchema } from "../validators/attendance";
 
 const router = Router();
 
@@ -29,4 +29,4 @@ router.get(
 );
 router.get("/", adminAttendanceController.listAttendanceSessionsController);
 
-module.exports = router;
+export default router;
