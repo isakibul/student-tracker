@@ -1,7 +1,7 @@
-const { Router } = require("express");
-const studentAttendanceController = require("../controller/studentAttendance");
-const attendanceReportController = require("../controller/attendanceReport");
-const validateObjectId = require("../middleware/validateObjectId");
+import { Router } from "express";
+import * as studentAttendanceController from "../controller/studentAttendance";
+import * as attendanceReportController from "../controller/attendanceReport";
+import validateObjectId from "../middleware/validateObjectId";
 
 const router = Router();
 
@@ -20,4 +20,4 @@ router.post(
   studentAttendanceController.submitAttendanceController
 );
 
-module.exports = router;
+export default router;
