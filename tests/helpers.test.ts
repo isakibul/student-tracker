@@ -1,3 +1,4 @@
+import { Request, Response } from "express";
 import { describe, expect, it, vi } from "vitest";
 import { getRemainingMinutes } from "../utils/attendance";
 import asyncHandler from "../utils/asyncHandler";
@@ -25,7 +26,7 @@ describe("asyncHandler", () => {
       throw boom;
     });
 
-    handler({}, {}, next);
+    handler({} as Request, {} as Response, next);
     await new Promise((r) => setTimeout(r, 0));
     expect(next).toHaveBeenCalledWith(boom);
   });
@@ -33,8 +34,8 @@ describe("asyncHandler", () => {
 
 describe("requestIdMiddleware", () => {
   it("preserves incoming X-Request-Id header", () => {
-    const req = { headers: { "x-request-id": "req-123" } };
-    const res = { setHeader: vi.fn() };
+    const req = { headers: { "x-request-id": "req-123" } } as unknown as Request;
+    const res = { setHeader: vi.fn() } as unknown as Response;
     const next = vi.fn();
 
     requestIdMiddleware(req, res, next);
