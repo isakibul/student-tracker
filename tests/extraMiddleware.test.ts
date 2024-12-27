@@ -1,19 +1,27 @@
+import { Request, Response } from "express";
 import { describe, expect, it, vi } from "vitest";
 import noCache from "../middleware/noCache";
 import requireJsonContentType from "../middleware/contentType";
 import { sendSuccess, sendError, sendPaginated } from "../utils/response";
 
-const createMockRes = () => ({
-  status: vi.fn().mockReturnThis(),
-  json: vi.fn().mockReturnThis(),
-  setHeader: vi.fn(),
-});
+const createMockRes = () => {
+  const res = {
+    status: vi.fn().mockReturnThis(),
+    json: vi.fn().mockReturnThis(),
+    setHeader: vi.fn(),
+  };
+  return res as unknown as Response & {
+    status: ReturnType<typeof vi.fn>;
+    json: ReturnType<typeof vi.fn>;
+    setHeader: ReturnType<typeof vi.fn>;
+  };
+};
 
 describe("noCache middleware", () => {
   it("sets Cache-Control and Pragma headers", () => {
     const res = createMockRes();
     const next = vi.fn();
-    noCache({}, res, next);
+    noCache({} as Request, res, next);
     expect(res.setHeader).toHaveBeenCalledWith(
       "Cache-Control",
       "no-store, no-cache, must-revalidate, private"
@@ -28,7 +36,7 @@ describe("requireJsonContentType middleware", () => {
       method: "POST",
       headers: { "content-length": "10", "content-type": "text/plain" },
       body: { a: 1 },
-    };
+    } as unknown as Request;
     const res = createMockRes();
     const next = vi.fn();
     requireJsonContentType(req, res, next);
@@ -41,7 +49,7 @@ describe("requireJsonContentType middleware", () => {
       method: "POST",
       headers: { "content-length": "10", "content-type": "application/json" },
       body: { a: 1 },
-    };
+    } as unknown as Request;
     const res = createMockRes();
     const next = vi.fn();
     requireJsonContentType(req, res, next);
