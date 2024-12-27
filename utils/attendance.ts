@@ -1,5 +1,5 @@
 export interface AttendanceSessionLike {
-  _id: unknown;
+  _id?: unknown;
   title?: string;
   status: string;
   timeLimit: number;
