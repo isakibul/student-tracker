@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { normalizeEmail, sanitizeQueryString } from "../utils/sanitize";
+import {
+  escapeRegex,
+  normalizeEmail,
+  sanitizeQueryString,
+} from "../utils/sanitize";
 import { safeJsonParse } from "../utils/json";
 import { maskEmail } from "../utils/mask";
 import { formatDuration } from "../utils/duration";
@@ -11,6 +15,7 @@ describe("common utilities", () => {
     expect(sanitizeQueryString("   ")).toBeUndefined();
     expect(sanitizeQueryString(123)).toBeUndefined();
     expect(normalizeEmail("  User@Example.COM ")).toBe("user@example.com");
+    expect(escapeRegex("a+b*(c)?")).toBe("a\\+b\\*\\(c\\)\\?");
   });
 
   it("parses JSON safely with fallback", () => {
